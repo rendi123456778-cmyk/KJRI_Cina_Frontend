@@ -1,0 +1,61 @@
+{
+  "common": {
+    "close": "Close",
+    "openMenu": "Open menu",
+    "notifications": "Notifications",
+    "logout": "Log out",
+    "mainMenu": "Main menu",
+    "searchWni": "Search WNI name or email...",
+    "adminConsole": "Consular Admin",
+    "newData": "Add new record",
+    "newDataDescription": "Add a WNI account and profile to the consular system.",
+    "addWni": "Add WNI",
+    "language": "Language"
+  },
+  "nav": {
+    "summary": "Dashboard Overview",
+    "map": "Map & Home Pins",
+    "profiles": "WNI Records",
+    "visa": "Visa Expiration"
+  },
+  "auth": {
+    "portal": "WNI & Admin Portal",
+    "newAccount": "New WNI account",
+    "loginTitle": "Sign in",
+    "registerTitle": "WNI Registration",
+    "loginDescription": "Sign in with your registered account.",
+    "registerDescription": "Enter the initial details currently accepted by the API.",
+    "email": "Email",
+    "password": "Password",
+    "passwordConfirmation": "Confirm password",
+    "name": "Full name",
+    "loginButton": "Sign in",
+    "registerButton": "Create WNI account",
+    "loading": "Working...",
+    "checkSession": "Checking session...",
+    "demoNote": "For UAS demonstration · use dummy data",
+    "privacyNote": "Profile information is used according to account permissions."
+    ,"city": "City of residence"
+    ,"category": "WNI category"
+    ,"visaType": "Visa type"
+    ,"selectVisa": "Select visa type"
+    ,"occupation": "Occupation / education"
+    ,"occupationPlaceholder": "For example: Student"
+    ,"noAccount": "Don’t have a registration account?"
+    ,"registerLink": "Register as WNI"
+    ,"haveAccount": "Already have an account?"
+  },
+  "member": {
+    "portal": "KJRI China WNI Portal",
+    "profileAndDistribution": "Profile and distribution information",
+    "myProfile": "My profile",
+    "profileGreeting": "Hello",
+    "profileDescription": "Review and update your profile information.",
+    "accountInfo": "Account information",
+    "accountData": "Account data",
+    "profileData": "Profile data",
+    "updateProfile": "Update profile",
+    "saveChanges": "Save changes",
+    "saving": "Saving..."
+  }
+}

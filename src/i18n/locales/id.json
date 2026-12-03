@@ -1,0 +1,61 @@
+{
+  "common": {
+    "close": "Tutup",
+    "openMenu": "Buka menu",
+    "notifications": "Notifikasi",
+    "logout": "Keluar",
+    "mainMenu": "Menu utama",
+    "searchWni": "Cari nama atau email WNI...",
+    "adminConsole": "Admin Konsuler",
+    "newData": "Input data baru",
+    "newDataDescription": "Tambahkan akun dan profil WNI ke sistem konsulat.",
+    "addWni": "Tambah WNI",
+    "language": "Bahasa"
+  },
+  "nav": {
+    "summary": "Dashboard Ringkasan",
+    "map": "Peta & Pin Rumah",
+    "profiles": "Data Master WNI",
+    "visa": "Masa Berlaku Visa"
+  },
+  "auth": {
+    "portal": "Portal WNI & Admin",
+    "newAccount": "Akun WNI baru",
+    "loginTitle": "Masuk ke sistem",
+    "registerTitle": "Daftar WNI",
+    "loginDescription": "Masuk menggunakan akun yang sudah terdaftar.",
+    "registerDescription": "Isi data awal yang saat ini diterima oleh API.",
+    "email": "Email",
+    "password": "Kata sandi",
+    "passwordConfirmation": "Konfirmasi kata sandi",
+    "name": "Nama lengkap",
+    "loginButton": "Masuk",
+    "registerButton": "Buat akun WNI",
+    "loading": "Memproses...",
+    "checkSession": "Memeriksa sesi...",
+    "demoNote": "Untuk demonstrasi UAS · gunakan data dummy",
+    "privacyNote": "Informasi profil hanya digunakan sesuai hak akses akun."
+    ,"city": "Kota domisili"
+    ,"category": "Kategori WNI"
+    ,"visaType": "Jenis visa"
+    ,"selectVisa": "Pilih jenis visa"
+    ,"occupation": "Pekerjaan / pendidikan"
+    ,"occupationPlaceholder": "Contoh: Mahasiswa"
+    ,"noAccount": "Belum memiliki akun pendataan?"
+    ,"registerLink": "Daftar WNI Baru"
+    ,"haveAccount": "Sudah memiliki akun?"
+  },
+  "member": {
+    "portal": "Portal WNI KJRI China",
+    "profileAndDistribution": "Profil dan informasi sebaran",
+    "myProfile": "Profil saya",
+    "profileGreeting": "Halo",
+    "profileDescription": "Periksa dan perbarui informasi profilmu.",
+    "accountInfo": "Informasi akun",
+    "accountData": "Data akun",
+    "profileData": "Data profil",
+    "updateProfile": "Perbarui profil",
+    "saveChanges": "Simpan perubahan",
+    "saving": "Menyimpan..."
+  }
+}
