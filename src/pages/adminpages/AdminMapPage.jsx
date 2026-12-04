@@ -1,66 +1,370 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Loader2, MapPinned, UserRound } from "lucide-react";
 import api from "../../utils/api";
+import HomePinMap from "../../components/maps/HomePinMap.jsx";
+import FeedbackBanner from "../../components/common/FeedbackBanner.jsx";
+import { useLanguage } from "../../context/useLanguage.js";
+import { useToast } from "../../context/toastStore.js";
+import { useWniData } from "../../context/useWniData.js";
+import { getVisaStatus } from "../../utils/catalog.js";
+import { getRequestErrorSummary } from "../../utils/errorMessages.js";
+import { useMapFilterStore } from "../../stores/useMapFilterStore.js";
 
-export default function AdminMapPage() {
-  const [cities, setCities] = useState([]);
-  const [cityId, setCityId] = useState("");
-  const [pins, setPins] = useState([]);
+export default function AdminMapPage({ onNavigate, onOpenProfile }) {
+  const { t, language } = useLanguage();
+  const toast = useToast();
+  const { cities, citiesLoading, citiesError } = useWniData();
+  const selectedCityId = useMapFilterStore((state) => state.selectedCityId);
+  const setSelectedCityId = useMapFilterStore((state) => state.setSelectedCityId);
   const [selectedProfile, setSelectedProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loadingProfile, setLoadingProfile] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    api.get("/map/cities").then((response) => {
-      const list = response.data.data ?? [];
-      setCities(list);
-      setCityId(String(list.find((city) => city.wni_count > 0)?.id ?? list[0]?.id ?? ""));
-    }).catch((requestError) => setError(requestError.response?.data?.message || "Daftar kota gagal dimuat."));
-  }, []);
+  const defaultCityId =
+    cities.length > 0
+      ? String(
+          cities.find((city) => Number(city.wni_count) > 0)?.id ?? cities[0].id,
+        )
+      : "";
+  const cityId = selectedCityId || defaultCityId;
 
-  useEffect(() => {
-    if (!cityId) return;
-    api.get(`/admin/cities/${cityId}/pins`).then((response) => setPins(response.data.data ?? []))
-      .catch((requestError) => setError(requestError.response?.data?.message || "Pin rumah gagal dimuat."))
-      .finally(() => setLoading(false));
-  }, [cityId]);
+  const pinsQuery = useQuery({
+    queryKey: ["admin", "city-pins", cityId],
+    enabled: Boolean(cityId),
+    queryFn: async () =>
+      (await api.get(`/admin/cities/${cityId}/pins`)).data.data ?? [],
+  });
+
+  const pins = pinsQuery.data ?? [];
+  const loading = pinsQuery.isLoading || pinsQuery.isFetching;
+  const pageError =
+    error ||
+    (citiesError
+      ? getRequestErrorSummary(citiesError, t, "map.loadCitiesError")
+      : "") ||
+    (pinsQuery.error
+      ? getRequestErrorSummary(pinsQuery.error, t, "map.loadPinsError")
+      : "");
+
+  function selectCity(city) {
+    setError("");
+    setSelectedProfile(null);
+    setSelectedCityId(String(city.id));
+    toast.info(
+      t("feedback.citySelected", {
+        city: city.name,
+        count: city.wni_count ?? 0,
+      }),
+    );
+  }
 
   async function openProfile(pin) {
+    setError("");
+    setLoadingProfile(true);
     try {
-      const response = await api.get(`/admin/profiles/${pin.profile_id}`);
+      const response = await api.get(
+        `/admin/profiles/${pin.profile_id ?? pin.id}`,
+      );
       setSelectedProfile(response.data.data);
-    } catch (requestError) { setError(requestError.response?.data?.message || "Detail profil gagal dimuat."); }
+    } catch (requestError) {
+      const message = getRequestErrorSummary(
+        requestError,
+        t,
+        "map.profileError",
+      );
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoadingProfile(false);
+    }
   }
 
   const selectedCity = cities.find((city) => String(city.id) === cityId);
+  const activePin = selectedProfile
+    ? pins.find((pin) => Number(pin.profile_id) === Number(selectedProfile.id))
+    : null;
+  const selectedVisaStatus = selectedProfile
+    ? getVisaStatus(selectedProfile.visa_end_date)
+    : null;
+  const selectedStatusLabel =
+    selectedVisaStatus?.tone === "danger"
+      ? t("profiles.expired")
+      : selectedVisaStatus?.tone === "warning"
+        ? t("profiles.expiring")
+        : selectedVisaStatus?.tone === "success"
+          ? t("profiles.active")
+          : t("profiles.notProvided");
 
-  return <div className="space-y-5">
-    <header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900">Peta & Pin Rumah WNI</h1><p className="mt-1 text-sm text-slate-500">Pilih kota untuk meninjau pin yang hanya boleh dilihat admin.</p></div><span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500">Peta kota · {selectedCity?.name || "pilih kota"}</span></header>
-    {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
-    <div className="mb-4 flex gap-2 overflow-x-auto pb-1">{cities.map((city) => <button key={city.id} type="button" onClick={() => { setLoading(true); setError(""); setPins([]); setSelectedProfile(null); setCityId(String(city.id)); }} className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold ${String(city.id) === cityId ? "bg-[#0b2b62] text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50"}`}>{city.name} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${String(city.id) === cityId ? "bg-white/20" : "bg-slate-100"}`}>{city.wni_count}</span></button>)}</div>
-    <section className="grid min-h-[calc(100vh-220px)] gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
-      <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4"><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Peta interaktif WNI</p><h2 className="mt-1 text-lg font-bold">{selectedCity?.name || "Pilih kota"}</h2></div><span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#0b2b62]">{pins.length} pin rumah · {selectedCity?.wni_count ?? 0} WNI</span></div>
-        <div className="relative flex min-h-[520px] items-center justify-center overflow-hidden bg-[#eff4fa] p-6">
-          <div className="absolute inset-0 opacity-60" style={{ backgroundImage: "linear-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(90deg, #cbd5e1 1px, transparent 1px)", backgroundSize: "34px 34px" }} />
-          <div className="relative w-full max-w-3xl rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm sm:p-8">
-            <div className="flex items-center justify-between"><div><p className="text-xs font-semibold text-slate-400">WILAYAH TERPILIH</p><h3 className="mt-1 text-xl font-bold text-[#0b2b62]">{selectedCity?.name || "China"}</h3></div><span className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-[#0b2b62]">⌖ {pins.length} titik</span></div>
-            <div className="relative mt-5 flex min-h-[300px] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#f8fafc]" style={{ backgroundImage: "linear-gradient(#dbe4ee 1px, transparent 1px), linear-gradient(90deg, #dbe4ee 1px, transparent 1px)", backgroundSize: "42px 42px" }}>
-              <div className="absolute left-[12%] top-[20%] h-px w-[76%] rotate-[-7deg] bg-slate-300" /><div className="absolute left-[16%] top-[62%] h-px w-[70%] rotate-[5deg] bg-slate-300" /><div className="absolute left-[47%] top-[6%] h-[88%] w-px rotate-[8deg] bg-slate-300" />
-              {pins.length > 0 ? <div className="relative z-10 flex flex-wrap justify-center gap-3">{pins.map((pin) => <button type="button" key={pin.profile_id} onClick={() => openProfile(pin)} className="flex items-center gap-2 rounded-full border border-blue-100 bg-white px-3 py-2 text-xs font-semibold text-[#0b2b62] shadow-md hover:bg-blue-50"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0b2b62] text-white">⌖</span>Rumah #{pin.profile_id}</button>)}</div> : <div className="relative z-10 max-w-sm rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm"><span className="text-3xl text-[#0b2b62]">⌖</span><p className="mt-2 font-semibold">Belum ada pin rumah</p><p className="mt-1 text-xs text-slate-500">Profil di kota ini belum menyimpan koordinat.</p></div>}
-              <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 text-[10px] text-slate-500">Tampilan skematis · peta jalan belum dikonfigurasi</span>
-            </div>
-            <p className="mt-3 text-xs leading-5 text-slate-500">Pin dan koordinat berasal dari API. Posisi pada pratinjau ini bukan posisi geografis akurat; peta jalan memerlukan penyambungan provider peta.</p>
-          </div>
+  function displayDate(value) {
+    if (!value) return t("map.notFilled");
+    return new Intl.DateTimeFormat(language === "id" ? "id-ID" : "en-US", {
+      dateStyle: "medium",
+    }).format(new Date(`${value.slice(0, 10)}T00:00:00`));
+  }
+
+  return (
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <button
+            type="button"
+            onClick={() => onNavigate?.("Ringkasan")}
+            className="mb-2 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t("map.backDashboard")}
+          </button>
+          <p className="text-sm text-slate-500">{t("map.breadcrumb")}</p>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+            {t("map.title")}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">{t("map.subtitle")}</p>
         </div>
-      </article>
+        <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600">
+          {t("map.selectedCity")}: {selectedCity?.name || t("map.chooseCity")}
+        </span>
+      </header>
 
-      <aside className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        {selectedProfile ? <><div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4"><div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Profil pin rumah</p><h2 className="mt-2 text-lg font-bold">{selectedProfile.user?.name || `Profil #${selectedProfile.id}`}</h2><p className="text-xs text-slate-500">{selectedProfile.user?.email}</p></div><button type="button" onClick={() => setSelectedProfile(null)} className="rounded-lg px-2 py-1 text-xl text-slate-400" aria-label="Tutup detail">×</button></div><dl className="mt-4 space-y-4 text-sm">{[["Kota", selectedProfile.city?.name], ["Kategori", selectedProfile.category?.name], ["Pekerjaan", selectedProfile.occupation], ["Jenis visa", selectedProfile.visa_type?.name], ["Berakhir", selectedProfile.visa_end_date], ["Koordinat rumah", pins.find((pin) => pin.profile_id === selectedProfile.id) ? `${pins.find((pin) => pin.profile_id === selectedProfile.id).lat}, ${pins.find((pin) => pin.profile_id === selectedProfile.id).lng}` : "—"]].map(([label, value]) => <div key={label} className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3"><dt className="text-slate-500">{label}</dt><dd className="text-right font-semibold text-slate-800">{value || "Belum diisi"}</dd></div>)}</dl><p className="mt-auto pt-4 text-xs leading-5 text-slate-400">Rincian ini ditampilkan kepada admin. Dokumen identitas dan informasi sensitif tambahan belum tersedia dari API.</p></> : <><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Profil pin rumah</p><h2 className="mt-1 text-lg font-bold">Lokasi tersimpan</h2></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">{pins.length} pin</span></div><p className="mt-1 text-xs text-slate-500">Pilih pin untuk melihat informasi WNI.</p><div className="mt-4 max-h-[calc(100vh-400px)] space-y-2 overflow-y-auto">{pins.map((pin) => <button type="button" key={pin.profile_id} onClick={() => openProfile(pin)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-blue-200 hover:bg-blue-50"><span className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-lg text-[#0b2b62]">⌖</span><span><span className="block text-sm font-bold text-slate-800">Pin rumah #{pin.profile_id}</span><span className="mt-0.5 block text-xs text-slate-500">{Number(pin.lat).toFixed(5)}, {Number(pin.lng).toFixed(5)}</span></span></span><span className="text-[#0b2b62]">→</span></button>)}
-          {!loading && pins.length === 0 && <p className="rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-500">Belum ada koordinat rumah di kota ini.</p>}
-          {loading && <p role="status" className="p-5 text-center text-sm text-slate-500">Memuat pin admin...</p>}
-        </div></>}
-      </aside>
-    </section>
-  </div>;
+      <FeedbackBanner
+        variant="error"
+        message={pageError}
+        onDismiss={() => setError("")}
+      />
+
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {cities.map((city) => (
+          <button
+            key={city.id}
+            type="button"
+            onClick={() => selectCity(city)}
+            aria-pressed={String(city.id) === cityId}
+            className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${String(city.id) === cityId ? "bg-[#0b2b62] text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50"}`}
+          >
+            {city.name}{" "}
+            <span
+              className={`ml-1 rounded-full px-2 py-0.5 text-xs ${String(city.id) === cityId ? "bg-white/20" : "bg-slate-100"}`}
+            >
+              {city.wni_count}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <section className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+                {t("map.interactive")}
+              </p>
+              <h2 className="mt-1 text-lg font-bold">
+                {selectedCity?.name || t("map.chooseCity")}
+              </h2>
+            </div>
+            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-sm font-semibold text-[#0b2b62]">
+              {pins.length} {t("map.homePins")} · {selectedCity?.wni_count ?? 0}{" "}
+              {t("dashboard.wniUnit")}
+            </span>
+          </div>
+          <div className="relative h-[calc(100vh-290px)] min-h-[420px]">
+            {selectedCity && (
+              <HomePinMap
+                city={selectedCity}
+                pins={pins}
+                onSelectPin={openProfile}
+                pinLabel={t("map.homePins")}
+              />
+            )}
+            {!loading && !citiesLoading && pins.length === 0 && (
+              <div className="absolute bottom-5 left-1/2 z-[500] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl border border-slate-200 bg-white/95 p-4 text-center shadow-lg">
+                <MapPinned
+                  className="mx-auto h-5 w-5 text-[#0b2b62]"
+                  aria-hidden="true"
+                />
+                <p className="mt-2 text-sm font-semibold">{t("map.noPins")}</p>
+                <p className="mt-1 text-sm text-slate-500">
+                  {t("map.noPinsHint")}
+                </p>
+              </div>
+            )}
+            {(loading || citiesLoading || loadingProfile) && (
+              <p
+                role="status"
+                className="absolute left-4 top-4 z-[500] inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-slate-600 shadow"
+              >
+                <Loader2 className="h-4 w-4 animate-spin text-[#0b2b62]" aria-hidden="true" />
+                <span>
+                  {t(
+                    loadingProfile
+                      ? "profiles.loadingDetail"
+                      : citiesLoading
+                        ? "map.loadingCities"
+                        : "map.loadingPins",
+                  )}
+                </span>
+              </p>
+            )}
+          </div>
+          <p className="border-t border-slate-100 px-5 py-3 text-sm text-slate-500">
+            {t("map.privacyNotice")}
+          </p>
+        </article>
+
+        <aside className="flex min-h-[320px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+                {t("map.profilePin")}
+              </p>
+              <h2 className="mt-1 text-lg font-bold">
+                {selectedProfile?.user?.name || t("map.savedLocations")}
+              </h2>
+            </div>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">
+              {pins.length} {t("map.homePins")}
+            </span>
+          </div>
+          {selectedProfile ? (
+            <>
+              <div className="mt-4 flex items-center gap-3">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0b2b62] text-base font-bold text-white">
+                  {selectedProfile.user?.name
+                    ?.split(/\s+/)
+                    .map((part) => part[0])
+                    .slice(0, 2)
+                    .join("") || (
+                    <UserRound className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-900">
+                    {selectedProfile.user?.name}
+                  </p>
+                  <p className="truncate text-sm text-slate-500">
+                    {selectedProfile.user?.email}
+                  </p>
+                </div>
+                <span
+                  className={`ml-auto rounded-full px-2 py-1 text-xs font-semibold ${selectedVisaStatus?.tone === "danger" ? "bg-rose-50 text-rose-700" : selectedVisaStatus?.tone === "warning" ? "bg-amber-50 text-amber-800" : selectedVisaStatus?.tone === "success" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
+                >
+                  {selectedStatusLabel}
+                </span>
+              </div>
+              <dl className="mt-5 space-y-4 text-sm">
+                {[
+                  [t("map.city"), selectedProfile.city?.name],
+                  [t("map.category"), selectedProfile.category?.name],
+                  [t("map.occupation"), selectedProfile.occupation],
+                  [t("map.visaType"), selectedProfile.visa_type?.name],
+                  [
+                    t("map.visaExpiry"),
+                    displayDate(selectedProfile.visa_end_date),
+                  ],
+                  [
+                    t("map.homeCoordinates"),
+                    activePin ? `${activePin.lat}, ${activePin.lng}` : "—",
+                  ],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3"
+                  >
+                    <dt className="text-slate-500">{label}</dt>
+                    <dd className="max-w-[60%] break-words text-right font-semibold text-slate-800">
+                      {value || t("map.notFilled")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-auto grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-[1fr_auto]">
+                <button
+                  type="button"
+                  onClick={() => onOpenProfile?.(selectedProfile.id, "detail")}
+                  className="rounded-xl bg-[#0b2b62] px-4 py-3 text-sm font-semibold text-white hover:bg-[#14408d]"
+                >
+                  {t("map.openProfile")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenProfile?.(selectedProfile.id, "edit")}
+                  className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {t("map.editProfile")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProfile(null)}
+                  className="text-sm font-medium text-slate-500 hover:text-slate-800 sm:col-span-2"
+                >
+                  <ArrowLeft className="mr-1 inline h-4 w-4" aria-hidden="true" />
+                  {t("map.backToPins")}
+                </button>
+              </div>
+              <p className="mt-3 text-sm leading-5 text-slate-500">
+                {t("map.sensitiveNotice")}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 text-sm text-slate-500">
+                {t("map.selectPinHint")}
+              </p>
+              <div className="mt-4 max-h-[calc(100vh-390px)] space-y-2 overflow-y-auto">
+                {pins.map((pin) => {
+                  const latitude = Number(pin.lat ?? pin.home_lat);
+                  const longitude = Number(pin.lng ?? pin.home_lng);
+                  return (
+                    <button
+                      type="button"
+                      key={pin.profile_id ?? pin.id}
+                      disabled={loadingProfile}
+                      onClick={() => openProfile(pin)}
+                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-blue-200 hover:bg-blue-50 disabled:opacity-60"
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#0b2b62]">
+                          <MapPinned className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span>
+                          <span className="block text-sm font-bold text-slate-800">
+                            {t("map.homeOfProfile", {
+                              id: pin.profile_id ?? pin.id,
+                            })}
+                          </span>
+                          <span className="mt-0.5 block text-sm text-slate-500">
+                            {Number.isFinite(latitude)
+                              ? latitude.toFixed(5)
+                              : "—"}
+                            ,{" "}
+                            {Number.isFinite(longitude)
+                              ? longitude.toFixed(5)
+                              : "—"}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="text-[#0b2b62]">→</span>
+                    </button>
+                  );
+                })}
+                {!loading && pins.length === 0 && (
+                  <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+                    {t("map.noCityPins")}
+                  </p>
+                )}
+                {loading && (
+                  <p
+                    role="status"
+                    className="p-5 text-center text-sm text-slate-500"
+                  >
+                    {t("map.loadingPins")}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </aside>
+      </section>
+    </div>
+  );
 }
-

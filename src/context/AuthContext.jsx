@@ -1,10 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import api from "../utils/api.js";
-
-const AuthContext = createContext(null);
+import { queryClient } from "../utils/queryClient.js";
+import { AuthContext } from "./AuthContextValue.js";
 
 function readUser(response) {
-  return response?.data?.user ?? response?.data?.data?.user ?? response?.data?.data ?? response?.data;
+  return (
+    response?.data?.user ??
+    response?.data?.data?.user ??
+    response?.data?.data ??
+    response?.data
+  );
 }
 
 function clearSession() {
@@ -14,7 +23,10 @@ function clearSession() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(() => Boolean(sessionStorage.getItem("token")));
+  const [authLoading, setAuthLoading] = useState(() =>
+    Boolean(sessionStorage.getItem("token")),
+  );
+  const [authNoticeKey, setAuthNoticeKey] = useState("");
 
   const establishSession = useCallback(async (token) => {
     if (!token) throw new Error("Respons autentikasi tidak menyertakan token.");
@@ -22,60 +34,98 @@ export function AuthProvider({ children }) {
     try {
       const response = await api.get("/user");
       const authenticatedUser = readUser(response);
-      if (!authenticatedUser?.id) throw new Error("Data user tidak ditemukan setelah login.");
+      if (!authenticatedUser?.id)
+        throw new Error("Data user tidak ditemukan setelah login.");
+      queryClient.clear();
       sessionStorage.setItem("user", JSON.stringify(authenticatedUser));
+      setAuthNoticeKey("");
       setUser(authenticatedUser);
       return authenticatedUser;
     } catch (error) {
       clearSession();
+      queryClient.clear();
       setUser(null);
       throw error;
     }
   }, []);
 
   useEffect(() => {
+    const handleUnauthorized = () => {
+      clearSession();
+      queryClient.clear();
+      setUser(null);
+      setAuthNoticeKey("auth.sessionExpired");
+    };
+    const handleForbidden = () => {
+      setAuthNoticeKey("feedback.forbidden");
+    };
+
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    window.addEventListener("auth:forbidden", handleForbidden);
+    return () => {
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+      window.removeEventListener("auth:forbidden", handleForbidden);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!sessionStorage.getItem("token")) {
-      setAuthLoading(false);
       return undefined;
     }
     let active = true;
-    api.get("/user").then((response) => {
-      const authenticatedUser = readUser(response);
-      if (!authenticatedUser?.id) throw new Error("Data user tidak ditemukan.");
-      if (active) {
-        sessionStorage.setItem("user", JSON.stringify(authenticatedUser));
-        setUser(authenticatedUser);
-      }
-    }).catch(() => {
-      clearSession();
-      if (active) setUser(null);
-    }).finally(() => {
-      if (active) setAuthLoading(false);
-    });
-    return () => { active = false; };
+    api
+      .get("/user")
+      .then((response) => {
+        const authenticatedUser = readUser(response);
+        if (!authenticatedUser?.id)
+          throw new Error("Data user tidak ditemukan.");
+        if (active) {
+          sessionStorage.setItem("user", JSON.stringify(authenticatedUser));
+          setUser(authenticatedUser);
+        }
+      })
+      .catch(() => {
+        clearSession();
+        queryClient.clear();
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const login = useCallback(async (credentials) => {
-    try {
-      const response = await api.post("/login", credentials);
-      return await establishSession(response.data.token);
-    } catch (error) {
-      clearSession();
-      setUser(null);
-      throw error;
-    }
-  }, [establishSession]);
+  const login = useCallback(
+    async (credentials) => {
+      try {
+        setAuthNoticeKey("");
+        const response = await api.post("/login", credentials);
+        return await establishSession(response.data.token);
+      } catch (error) {
+        clearSession();
+        setUser(null);
+        throw error;
+      }
+    },
+    [establishSession],
+  );
 
-  const register = useCallback(async (formData) => {
-    try {
-      const response = await api.post("/register", formData);
-      return await establishSession(response.data.token);
-    } catch (error) {
-      clearSession();
-      setUser(null);
-      throw error;
-    }
-  }, [establishSession]);
+  const register = useCallback(
+    async (formData) => {
+      try {
+        setAuthNoticeKey("");
+        const response = await api.post("/register", formData);
+        return await establishSession(response.data.token);
+      } catch (error) {
+        clearSession();
+        setUser(null);
+        throw error;
+      }
+    },
+    [establishSession],
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -84,15 +134,27 @@ export function AuthProvider({ children }) {
       // Tutup sesi lokal meskipun server sedang tidak dapat dijangkau.
     } finally {
       clearSession();
+      queryClient.clear();
+      setAuthNoticeKey("");
       setUser(null);
     }
   }, []);
 
-  return <AuthContext.Provider value={{ user, authLoading, login, register, logout }}>{children}</AuthContext.Provider>;
-}
+  const clearAuthNotice = useCallback(() => setAuthNoticeKey(""), []);
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth harus digunakan di dalam AuthProvider.");
-  return context;
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        authLoading,
+        authNoticeKey,
+        clearAuthNotice,
+        login,
+        register,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 }

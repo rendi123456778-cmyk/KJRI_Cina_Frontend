@@ -2,7 +2,6 @@
   "common": {
     "close": "Close",
     "openMenu": "Open menu",
-    "notifications": "Notifications",
     "logout": "Log out",
     "mainMenu": "Main menu",
     "searchWni": "Search WNI name or email...",
@@ -10,7 +9,13 @@
     "newData": "Add new record",
     "newDataDescription": "Add a WNI account and profile to the consular system.",
     "addWni": "Add WNI",
-    "language": "Language"
+    "language": "Language",
+    "resetFilter": "Reset Filters",
+    "activeFilters": "{{count}} active filters",
+    "preparingFile": "Preparing file...",
+    "deleting": "Deleting...",
+    "dismiss": "Dismiss notification",
+    "loading": "Loading..."
   },
   "nav": {
     "summary": "Dashboard Overview",
@@ -18,13 +23,98 @@
     "profiles": "WNI Records",
     "visa": "Visa Expiration"
   },
+  "map": {
+    "wniRegistered": "WNI registered",
+    "breadcrumb": "Distribution map",
+    "backDashboard": "All cities",
+    "title": "Interactive WNI Map",
+    "subtitle": "Choose a city to see WNI aggregates and home pins restricted to admins.",
+    "selectedCity": "Selected area",
+    "chooseCity": "Choose a city",
+    "interactive": "Interactive WNI map",
+    "homePins": "home pins",
+    "noPins": "No home pins yet",
+    "noPinsHint": "There are no saved home coordinates for this city.",
+    "loadingPins": "Loading home locations...",
+    "loadingCities": "Loading cities...",
+    "privacyNotice": "Home locations are visible only to authorized admins.",
+    "profilePin": "Home pin profile",
+    "openProfile": "Open details & visa",
+    "editProfile": "Edit profile",
+    "savedLocations": "Saved locations",
+    "city": "City",
+    "category": "Category",
+    "occupation": "Occupation / education",
+    "visaType": "Visa type",
+    "visaExpiry": "Visa expires",
+    "homeCoordinates": "Home coordinates",
+    "notFilled": "Not provided",
+    "backToPins": "Back to pin list",
+    "sensitiveNotice": "Profile details and coordinates are available to admins according to their access rights.",
+    "selectPinHint": "Select a map pin or list item to view a WNI profile.",
+    "homeOfProfile": "Home of profile #{{id}}",
+    "noCityPins": "There are no home coordinates in this city.",
+    "loadCitiesError": "Could not load cities.",
+    "loadPinsError": "Could not load home pins.",
+    "profileError": "Could not open the profile details."
+  },
+  "dashboard": {
+    "loadError": "Could not load the dashboard summary. Make sure the Laravel backend is running.",
+    "totalWni": "Total registered WNI",
+    "allChina": "Across China",
+    "wniUnit": "WNI",
+    "registered": "Registered records",
+    "citiesWithWni": "Cities with WNI",
+    "cityDistribution": "Regional distribution",
+    "cityUnit": "Cities",
+    "citiesRecorded": "Cities recorded",
+    "visaExpiring": "Visas expiring soon",
+    "within30Days": "Within 30 days",
+    "monitor": "Needs attention",
+    "visaExpired": "Expired visas",
+    "expiredStatus": "Expired status",
+    "followUp": "Follow up",
+    "title": "WNI Registration Summary",
+    "subtitle": "Monitor WNI totals, city distribution, and visa expiration dates.",
+    "loading": "Loading summary from Laravel...",
+    "statistics": "Registration statistics",
+    "distributionTitle": "WNI regional distribution & statistics",
+    "distributionDescription": "Choose a city to see the aggregated WNI count.",
+    "mapView": "Distribution map",
+    "chartView": "City comparison",
+    "cityComparison": "WNI count by city",
+    "totalLabel": "Total",
+    "registeredWni": "Registered WNI",
+    "selectedCity": "Selected city",
+    "registeredCount": "Registered WNI count",
+    "people": "people",
+    "province": "Province",
+    "visaSummary": "Visa summary",
+    "safeOrOther": "Valid / other",
+    "expiringWithin30Days": "Expiring soon (≤ 30 days)",
+    "aggregateNotice": "Data is shown as city-level aggregates.",
+    "viewWniList": "View WNI list",
+    "quickMonitoring": "Quick monitoring",
+    "attentionDescription": "Cities and visas that need attention.",
+    "live": "Live",
+    "cityTab": "Cities",
+    "nameUnavailable": "Name unavailable",
+    "cityMissing": "City not provided",
+    "soon": "Soon",
+    "visaMissing": "Visa type not provided",
+    "notFilled": "Not provided",
+    "noVisaAlerts": "No visas are expiring within 30 days.",
+    "manageVisa": "Manage visa expiration",
+    "openMap": "Open distribution map",
+    "cases": "cases"
+  },
   "auth": {
     "portal": "WNI & Admin Portal",
     "newAccount": "New WNI account",
     "loginTitle": "Sign in",
     "registerTitle": "WNI Registration",
     "loginDescription": "Sign in with your registered account.",
-    "registerDescription": "Enter the initial details currently accepted by the API.",
+    "registerDescription": "Complete your WNI information to create an account.",
     "email": "Email",
     "password": "Password",
     "passwordConfirmation": "Confirm password",
@@ -34,16 +124,243 @@
     "loading": "Working...",
     "checkSession": "Checking session...",
     "demoNote": "For UAS demonstration · use dummy data",
-    "privacyNote": "Profile information is used according to account permissions."
-    ,"city": "City of residence"
-    ,"category": "WNI category"
-    ,"visaType": "Visa type"
-    ,"selectVisa": "Select visa type"
-    ,"occupation": "Occupation / education"
-    ,"occupationPlaceholder": "For example: Student"
-    ,"noAccount": "Don’t have a registration account?"
-    ,"registerLink": "Register as WNI"
-    ,"haveAccount": "Already have an account?"
+    "privacyNote": "Profile information is used according to account permissions.",
+    "city": "City of residence",
+    "category": "WNI category",
+    "visaType": "Visa type",
+    "selectVisa": "Select visa type",
+    "occupation": "Occupation / education",
+    "occupationPlaceholder": "For example: Student",
+    "noAccount": "Don’t have a registration account?",
+    "registerLink": "Register as WNI",
+    "haveAccount": "Already have an account?",
+    "portalSubtitle": "WNI Registration System",
+    "fullRegistrationTitle": "WNI Account & Profile Registration",
+    "fullRegistrationDescription": "Create your WNI Portal account and complete your profile, documents, and home location.",
+    "accountSection": "Portal account information",
+    "identitySection": "Personal identity information",
+    "visaSection": "Passport and visa information",
+    "documentsSection": "Upload WNI legal documents",
+    "locationSection": "Residence and home pin",
+    "emergencySection": "Emergency contact",
+    "confidentialityTitle": "Consular confidentiality:",
+    "confidentialityNotice": "Identity data, home coordinates, and documents are available only to authorized consular officers for WNI protection and emergency assistance.",
+    "passwordHint": "At least 8 characters",
+    "namePlaceholder": "Full name as shown on passport",
+    "nikHint": "16 digits (optional)",
+    "birthPlaceHint": "For example: Jakarta",
+    "selectGender": "Select gender",
+    "male": "Male",
+    "female": "Female",
+    "selectCity": "Select a city",
+    "selectCategory": "Select a category",
+    "institutionHint": "University or company name",
+    "countryHint": "For example: China",
+    "addressHint": "Building, street, district, city, and postal code",
+    "locationHint": "Choose your city of residence, then click the map to set your home location.",
+    "clickMapHint": "Click the map to choose your home location. Latitude and longitude will fill automatically.",
+    "passportDocument": "Indonesian passport copy",
+    "visaDocument": "Visa / residence permit copy",
+    "chooseFile": "Choose a PDF, JPG, or PNG file",
+    "fileLimitHint": "PDF/JPG/PNG · Max. 5 MB",
+    "agreement": "I confirm that all information provided is accurate and matches my official documents.",
+    "completeRegistration": "Create account and submit registration",
+    "serverError": "Could not connect to the Laravel server.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "agreementRequired": "You must confirm that the submitted data is accurate."
+  },
+  "visaPage": {
+    "breadcrumb": "Dashboard / Visa",
+    "title": "WNI visa expiration monitoring",
+    "subtitle": "Monitor residence permits and visas approaching or past their expiration date.",
+    "export": "Export CSV",
+    "totalTracked": "Total registered WNI",
+    "expiring": "Visas expiring soon",
+    "expired": "Expired visas",
+    "within30Days": "Within 30 days",
+    "all": "All",
+    "search": "Search WNI name or email...",
+    "allCities": "All cities",
+    "allVisaTypes": "All visa types",
+    "searchButton": "Search",
+    "viewProfile": "View WNI record",
+    "categoryMissing": "Category not provided",
+    "statusFilter": "Filter visa status",
+    "name": "WNI name",
+    "city": "City",
+    "type": "Visa type",
+    "expiryDate": "Expiration date",
+    "status": "Status",
+    "expiredLabel": "Expired",
+    "expiringLabel": "Expiring soon",
+    "noResults": "There are no records in this category.",
+    "loading": "Loading visa list...",
+    "count": "profiles",
+    "previous": "Previous",
+    "next": "Next",
+    "loadError": "Could not load the visa list.",
+    "exportError": "Could not export the CSV.",
+    "note": "Reminders are based on the visa expiration date. Sending notifications is not available in the API yet."
+  },
+  "profiles": {
+    "breadcrumb": "Dashboard / WNI records",
+    "title": "WNI master records",
+    "subtitle": "Search, review, and manage registered profiles.",
+    "export": "Export CSV",
+    "add": "Add WNI",
+    "searchName": "Search WNI name...",
+    "allCities": "All cities",
+    "allCategories": "All categories",
+    "allVisas": "All visas",
+    "allStatuses": "All statuses",
+    "active": "Active",
+    "daysLeft": "{{days}} days left",
+    "daysOverdue": "{{days}} days overdue",
+    "view": "View details",
+    "expiring": "Expiring soon",
+    "expired": "Expired",
+    "search": "Search",
+    "nameEmail": "Name / Email",
+    "city": "City",
+    "category": "Category",
+    "visaType": "Visa type",
+    "expiry": "Expires",
+    "status": "Status",
+    "actions": "Actions",
+    "edit": "Edit",
+    "documents": "Documents",
+    "delete": "Delete",
+    "noResults": "No matching records.",
+    "loading": "Loading records...",
+    "showing": "of",
+    "profilesUnit": "profiles",
+    "previous": "Previous",
+    "next": "Next",
+    "profileManagement": "Profile management",
+    "editTitle": "Edit WNI record",
+    "createTitle": "Add a WNI record",
+    "close": "Close",
+    "privacyNotice": "Identity details, documents, and home coordinates are available only to authorized consular staff. Uploaded documents are protected by the backend.",
+    "identitySection": "1. Personal identity",
+    "passportVisaSection": "2. Passport and visa information",
+    "residenceContactSection": "3. Residence, activity, and emergency contact",
+    "documentsSection": "4. Uploaded documents",
+    "fullName": "Full name",
+    "email": "Email",
+    "initialPassword": "Initial password",
+    "nik": "Indonesian national ID (NIK)",
+    "birthPlace": "Place of birth",
+    "birthDate": "Date of birth",
+    "passportNumber": "Indonesian passport number",
+    "passportIssueDate": "Passport issue date",
+    "passportExpiryDate": "Passport expiration date",
+    "country": "Country of residence",
+    "address": "Full residential address",
+    "phone": "Phone / WhatsApp / WeChat",
+    "institution": "Company / university",
+    "emergencyContactName": "Emergency contact name",
+    "emergencyContactPhone": "Emergency contact phone",
+    "emergencyContactAddress": "Emergency contact address",
+    "notSelected": "Not selected",
+    "female": "Female",
+    "male": "Male",
+    "gender": "Gender",
+    "occupation": "Occupation / education",
+    "visaStart": "Visa starts",
+    "visaEnd": "Visa expires",
+    "homeLatitude": "Home latitude (admin only)",
+    "homeLongitude": "Home longitude (admin only)",
+    "homeCoordinates": "Home location pin",
+    "clickMapHint": "Choose {{city}}, then click the map to set the home location. Coordinates fill automatically.",
+    "passportDocument": "Indonesian passport copy (PDF/JPG/PNG, max. 5 MB)",
+    "visaDocument": "Visa / residence permit copy (PDF/JPG/PNG, max. 5 MB)",
+    "passportShort": "Passport",
+    "visaShort": "Visa",
+    "downloadPassport": "Download passport",
+    "downloadVisa": "Download visa",
+    "downloadDocument": "Download document",
+    "homeLocation": "Residence and coordinates",
+    "locationNotProvided": "This WNI has not provided home coordinates.",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save record",
+    "detailTitle": "WNI Consular Profile & Documents",
+    "registeredBadge": "Registered",
+    "passportValidity": "Passport validity",
+    "visaValidity": "Visa validity",
+    "activitySection": "3. Activity & emergency contact",
+    "documentUploaded": "Document uploaded",
+    "documentMissing": "No document uploaded",
+    "fullAddress": "Full residential address",
+    "coordinates": "Geographic coordinates",
+    "applicantContact": "Applicant contact",
+    "detailFooterStatus": "Consular profile data",
+    "occupationLabel": "Occupation",
+    "latitude": "Home latitude",
+    "longitude": "Home longitude",
+    "notProvided": "Not provided",
+    "closeDetails": "Close",
+    "loadError": "Could not load WNI records.",
+    "saveError": "Could not save the profile.",
+    "detailError": "Could not open the profile details.",
+    "deleteError": "Could not delete the profile.",
+    "deleteConfirm": "Delete the account and profile for {{name}}?",
+    "downloadError": "Could not download the document.",
+    "deleteDocumentError": "Could not delete the document.",
+    "deletePassport": "Delete passport",
+    "deleteVisa": "Delete visa",
+    "loadingDetail": "Loading profile details...",
+    "exportError": "Could not export the CSV."
+  },
+  "feedback": {
+    "loginSuccess": "Signed in successfully. Welcome, {{name}}.",
+    "registerSuccess": "Registration complete. Welcome to the WNI Portal.",
+    "logoutSuccess": "You have signed out.",
+    "profileCreated": "New WNI record added successfully.",
+    "profileUpdated": "Profile changes saved successfully.",
+    "documentsUploaded": "Passport/visa documents uploaded successfully.",
+    "profileDeleted": "WNI record for {{name}} has been deleted.",
+    "documentDeleted": "{{type}} document deleted successfully.",
+    "preparingFile": "Preparing file...",
+    "downloadSuccess": "File downloaded successfully.",
+    "exportSuccess": "CSV data exported successfully.",
+    "filtersReset": "Search filters have been reset.",
+    "citySelected": "Showing {{city}} ({{count}} registered WNI).",
+    "formValidationError": "Please review the highlighted form fields.",
+    "serverError": "Unable to reach the server. Check your connection or backend status.",
+    "forbidden": "You do not have permission to access this feature."
+  },
+  "confirm": {
+    "deleteProfileTitle": "Delete WNI record?",
+    "deleteProfileDesc": "This account and all associated profile data will be permanently deleted:",
+    "deleteDocumentTitle": "Delete document?",
+    "deleteDocumentDesc": "The {{type}} document belonging to {{name}} will be permanently deleted.",
+    "confirmDelete": "Yes, delete",
+    "cancel": "Cancel",
+    "deleting": "Deleting..."
+  },
+  "validation": {
+    "required": "{{field}} is required.",
+    "emailInvalid": "Please enter a valid email address.",
+    "emailTaken": "This email is already registered.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "passwordMismatch": "Password confirmation does not match.",
+    "nikDigits": "NIK must be exactly 16 digits.",
+    "birthDateBeforeToday": "Birth date must be before today.",
+    "passportExpiryAfterIssue": "Passport expiration date must be after the issue date.",
+    "visaEndAfterStart": "Visa expiration date must be on or after the visa start date.",
+    "coordinatesPaired": "Latitude and longitude must be entered together.",
+    "latRange": "Latitude must be between -90 and 90.",
+    "lngRange": "Longitude must be between -180 and 180.",
+    "fileType": "File must be in PDF, JPG, JPEG, or PNG format.",
+    "fileSize": "Maximum file size is 5 MB.",
+    "duplicateData": "This value is already registered in the system.",
+    "invalidSelection": "Selected {{field}} is invalid.",
+    "tagsArray": "Tags must be a valid list.",
+    "invalidCredentials": "Invalid email or password.",
+    "tooManyAttempts": "Too many attempts. Please wait a moment.",
+    "documentNotFound": "Document was not found on the server.",
+    "profileNotFound": "Profile has not been filled in yet. Complete your details and save."
   },
   "member": {
     "portal": "KJRI China WNI Portal",
@@ -56,6 +373,97 @@
     "profileData": "Profile data",
     "updateProfile": "Update profile",
     "saveChanges": "Save changes",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "profileTitle": "My profile",
+    "greeting": "Hello",
+    "accountHeading": "Account details",
+    "name": "Name",
+    "email": "Email",
+    "notFilled": "Not provided",
+    "female": "Female",
+    "male": "Male",
+    "city": "City of residence",
+    "visaStatus": "Visa status",
+    "visaEnds": "expires",
+    "publicMap": "WNI distribution map",
+    "cityCounts": "Count by city",
+    "aggregateMapNote": "This map shows city aggregates only, not residents' home locations.",
+    "mapUnavailable": "Map summary is not available yet.",
+    "onlyOwnProfile": "You can only update your own profile.",
+    "category": "Category",
+    "visaType": "Visa type",
+    "gender": "Gender",
+    "occupation": "Occupation / education",
+    "visaStart": "Visa starts",
+    "visaEnd": "Visa expires",
+    "homeCoordinates": "Home coordinates (optional)",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "privateMapNote": "Only admins can review home coordinates. The WNI map shows city aggregates.",
+    "profileLoading": "Loading profile...",
+    "profileLoadError": "Could not load the profile.",
+    "profileSaveError": "Could not save the profile.",
+    "profileSaved": "Profile changes saved."
+    ,"identitySection": "1. Personal identity"
+    ,"nik": "Indonesian national ID (NIK)"
+    ,"birthPlace": "Place of birth"
+    ,"birthDate": "Date of birth"
+    ,"passportVisaSection": "2. Passport and visa information"
+    ,"passportNumber": "Indonesian passport number"
+    ,"passportIssueDate": "Passport issue date"
+    ,"passportExpiryDate": "Passport expiration date"
+    ,"country": "Country of residence"
+    ,"phone": "Phone / WhatsApp / WeChat"
+    ,"institution": "Company / university"
+    ,"address": "Full residential address"
+    ,"emergencySection": "3. Emergency contact"
+    ,"emergencyContactName": "Emergency contact name"
+    ,"emergencyContactPhone": "Emergency contact phone"
+    ,"emergencyContactAddress": "Emergency contact address"
+    ,"documentsSection": "4. Passport and visa documents"
+    ,"passportDocument": "Indonesian passport copy (PDF/JPG/PNG, max. 5 MB)"
+    ,"visaDocument": "Visa / residence permit copy (PDF/JPG/PNG, max. 5 MB)"
+    ,"downloadDocument": "Download saved document"
+    ,"documentDownloadError": "Could not download the document."
+    ,"clickMapHint": "Click the map to place or update your home pin."
+    ,"wniMember": "WNI member"
+    ,"cityNotSelected": "City not selected"
+    ,"categoryNotSelected": "Category not selected"
+    ,"registeredActive": "Registered WNI (Active)"
+    ,"profileIncomplete": "Profile incomplete"
+    ,"editProfileLocation": "Edit Profile & Home Location"
+    ,"summaryPassportNik": "Passport & NIK"
+    ,"summaryResidence": "Residence & Region"
+    ,"summaryCategory": "Category & Institution"
+    ,"summaryVisa": "Visa Type"
+    ,"summaryContact": "Active Contact"
+    ,"summaryCoordinates": "Home Coordinates"
+    ,"valueEncrypted": "Data is hidden for privacy"
+    ,"coordinatesProtected": "Home location is hidden for privacy"
+    ,"notMarked": "Not marked"
+    ,"visaActive": "Active"
+    ,"visaExpiring": "Expiring Soon"
+    ,"visaExpired": "Expired"
+    ,"visaDateMissing": "Visa date not provided"
+    ,"daysPast": "{{days}} days overdue"
+    ,"daysRemaining": "{{days}} days remaining"
+    ,"visaValidityTitle": "Visa Validity Status"
+    ,"remainingValidity": "Remaining Validity"
+    ,"visaStartDate": "Starts"
+    ,"visaEndDate": "Expires"
+    ,"visaRenewalReminder": "Contact KJRI consular services for visa renewal and reminder information."
+    ,"aggregateMapTitle": "Aggregated Distribution of WNI in China"
+    ,"aggregateMapDescription": "Explore registered WNI counts by category and city of residence."
+    ,"filterCategory": "Filter by category"
+    ,"allCategories": "All categories"
+    ,"filterCity": "Filter by city"
+    ,"noMapData": "City aggregate data is not available."
+    ,"aggregateMapLegend": "Registered WNI by city"
+    ,"selectedRegionStatistics": "Selected Region Statistics"
+    ,"countryNotAvailable": "Region information is not available"
+    ,"totalWniRecorded": "Total Registered WNI"
+    ,"people": "people"
+    ,"aggregateMapPrivacy": "Private home locations can only be accessed by KJRI security systems."
+    ,"mapLoadError": "Could not load map data."
   }
 }
