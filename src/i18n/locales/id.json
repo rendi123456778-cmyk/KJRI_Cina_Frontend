@@ -147,7 +147,7 @@
     "confidentialityNotice": "Data identitas, koordinat hunian, dan dokumen hanya dapat diakses petugas konsuler berwenang untuk perlindungan dan bantuan darurat WNI.",
     "passwordHint": "Minimal 8 karakter",
     "namePlaceholder": "Nama lengkap sesuai paspor",
-    "nikHint": "16 digit (opsional)",
+    "nikHint": "16 digit",
     "birthPlaceHint": "Contoh: Jakarta",
     "selectGender": "Pilih jenis kelamin",
     "male": "Laki-laki",

@@ -147,7 +147,7 @@
     "confidentialityNotice": "Identity data, home coordinates, and documents are available only to authorized consular officers for WNI protection and emergency assistance.",
     "passwordHint": "At least 8 characters",
     "namePlaceholder": "Full name as shown on passport",
-    "nikHint": "16 digits (optional)",
+    "nikHint": "16 digits ",
     "birthPlaceHint": "For example: Jakarta",
     "selectGender": "Select gender",
     "male": "Male",
@@ -403,67 +403,67 @@
     "profileLoading": "Loading profile...",
     "profileLoadError": "Could not load the profile.",
     "profileSaveError": "Could not save the profile.",
-    "profileSaved": "Profile changes saved."
-    ,"identitySection": "1. Personal identity"
-    ,"nik": "Indonesian national ID (NIK)"
-    ,"birthPlace": "Place of birth"
-    ,"birthDate": "Date of birth"
-    ,"passportVisaSection": "2. Passport and visa information"
-    ,"passportNumber": "Indonesian passport number"
-    ,"passportIssueDate": "Passport issue date"
-    ,"passportExpiryDate": "Passport expiration date"
-    ,"country": "Country of residence"
-    ,"phone": "Phone / WhatsApp / WeChat"
-    ,"institution": "Company / university"
-    ,"address": "Full residential address"
-    ,"emergencySection": "3. Emergency contact"
-    ,"emergencyContactName": "Emergency contact name"
-    ,"emergencyContactPhone": "Emergency contact phone"
-    ,"emergencyContactAddress": "Emergency contact address"
-    ,"documentsSection": "4. Passport and visa documents"
-    ,"passportDocument": "Indonesian passport copy (PDF/JPG/PNG, max. 5 MB)"
-    ,"visaDocument": "Visa / residence permit copy (PDF/JPG/PNG, max. 5 MB)"
-    ,"downloadDocument": "Download saved document"
-    ,"documentDownloadError": "Could not download the document."
-    ,"clickMapHint": "Click the map to place or update your home pin."
-    ,"wniMember": "WNI member"
-    ,"cityNotSelected": "City not selected"
-    ,"categoryNotSelected": "Category not selected"
-    ,"registeredActive": "Registered WNI (Active)"
-    ,"profileIncomplete": "Profile incomplete"
-    ,"editProfileLocation": "Edit Profile & Home Location"
-    ,"summaryPassportNik": "Passport & NIK"
-    ,"summaryResidence": "Residence & Region"
-    ,"summaryCategory": "Category & Institution"
-    ,"summaryVisa": "Visa Type"
-    ,"summaryContact": "Active Contact"
-    ,"summaryCoordinates": "Home Coordinates"
-    ,"valueEncrypted": "Data is hidden for privacy"
-    ,"coordinatesProtected": "Home location is hidden for privacy"
-    ,"notMarked": "Not marked"
-    ,"visaActive": "Active"
-    ,"visaExpiring": "Expiring Soon"
-    ,"visaExpired": "Expired"
-    ,"visaDateMissing": "Visa date not provided"
-    ,"daysPast": "{{days}} days overdue"
-    ,"daysRemaining": "{{days}} days remaining"
-    ,"visaValidityTitle": "Visa Validity Status"
-    ,"remainingValidity": "Remaining Validity"
-    ,"visaStartDate": "Starts"
-    ,"visaEndDate": "Expires"
-    ,"visaRenewalReminder": "Contact KJRI consular services for visa renewal and reminder information."
-    ,"aggregateMapTitle": "Aggregated Distribution of WNI in China"
-    ,"aggregateMapDescription": "Explore registered WNI counts by category and city of residence."
-    ,"filterCategory": "Filter by category"
-    ,"allCategories": "All categories"
-    ,"filterCity": "Filter by city"
-    ,"noMapData": "City aggregate data is not available."
-    ,"aggregateMapLegend": "Registered WNI by city"
-    ,"selectedRegionStatistics": "Selected Region Statistics"
-    ,"countryNotAvailable": "Region information is not available"
-    ,"totalWniRecorded": "Total Registered WNI"
-    ,"people": "people"
-    ,"aggregateMapPrivacy": "Private home locations can only be accessed by KJRI security systems."
-    ,"mapLoadError": "Could not load map data."
+    "profileSaved": "Profile changes saved.",
+    "identitySection": "1. Personal identity",
+    "nik": "Indonesian national ID (NIK)",
+    "birthPlace": "Place of birth",
+    "birthDate": "Date of birth",
+    "passportVisaSection": "2. Passport and visa information",
+    "passportNumber": "Indonesian passport number",
+    "passportIssueDate": "Passport issue date",
+    "passportExpiryDate": "Passport expiration date",
+    "country": "Country of residence",
+    "phone": "Phone / WhatsApp / WeChat",
+    "institution": "Company / university",
+    "address": "Full residential address",
+    "emergencySection": "3. Emergency contact",
+    "emergencyContactName": "Emergency contact name",
+    "emergencyContactPhone": "Emergency contact phone",
+    "emergencyContactAddress": "Emergency contact address",
+    "documentsSection": "4. Passport and visa documents",
+    "passportDocument": "Indonesian passport copy (PDF/JPG/PNG, max. 5 MB)",
+    "visaDocument": "Visa / residence permit copy (PDF/JPG/PNG, max. 5 MB)",
+    "downloadDocument": "Download saved document",
+    "documentDownloadError": "Could not download the document.",
+    "clickMapHint": "Click the map to place or update your home pin.",
+    "wniMember": "WNI member",
+    "cityNotSelected": "City not selected",
+    "categoryNotSelected": "Category not selected",
+    "registeredActive": "Registered WNI (Active)",
+    "profileIncomplete": "Profile incomplete",
+    "editProfileLocation": "Edit Profile & Home Location",
+    "summaryPassportNik": "Passport & NIK",
+    "summaryResidence": "Residence & Region",
+    "summaryCategory": "Category & Institution",
+    "summaryVisa": "Visa Type",
+    "summaryContact": "Active Contact",
+    "summaryCoordinates": "Home Coordinates",
+    "valueEncrypted": "Data is hidden for privacy",
+    "coordinatesProtected": "Home location is hidden for privacy",
+    "notMarked": "Not marked",
+    "visaActive": "Active",
+    "visaExpiring": "Expiring Soon",
+    "visaExpired": "Expired",
+    "visaDateMissing": "Visa date not provided",
+    "daysPast": "{{days}} days overdue",
+    "daysRemaining": "{{days}} days remaining",
+    "visaValidityTitle": "Visa Validity Status",
+    "remainingValidity": "Remaining Validity",
+    "visaStartDate": "Starts",
+    "visaEndDate": "Expires",
+    "visaRenewalReminder": "Contact KJRI consular services for visa renewal and reminder information.",
+    "aggregateMapTitle": "Aggregated Distribution of WNI in China",
+    "aggregateMapDescription": "Explore registered WNI counts by category and city of residence.",
+    "filterCategory": "Filter by category",
+    "allCategories": "All categories",
+    "filterCity": "Filter by city",
+    "noMapData": "City aggregate data is not available.",
+    "aggregateMapLegend": "Registered WNI by city",
+    "selectedRegionStatistics": "Selected Region Statistics",
+    "countryNotAvailable": "Region information is not available",
+    "totalWniRecorded": "Total Registered WNI",
+    "people": "people",
+    "aggregateMapPrivacy": "Private home locations can only be accessed by KJRI security systems.",
+    "mapLoadError": "Could not load map data."
   }
 }
