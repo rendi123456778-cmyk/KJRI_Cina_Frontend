@@ -251,7 +251,7 @@ export default function AuthPage() {
           required={required}
           aria-invalid={fieldErrors[name] ? "true" : undefined}
         >
-          <option value="">{placeholder}</option>
+          <option value="" disabled hidden>{placeholder}</option>
           {options.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}

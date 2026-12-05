@@ -41,6 +41,25 @@ import LanguageSwitcher from "../../components/common/LanguageSwitcher.jsx";
 import { useWniData } from "../../context/useWniData.js";
 import { WNI_CITIES_QUERY_KEY } from "../../context/WniDataQuery.js";
 
+// Terjemahan nama kategori & jenis visa khusus portal member.
+// Kalau nanti tim menambahkan "catalog" di id.json/en.json, terjemahan
+// bersama itu otomatis dipakai lebih dulu. Kalau belum ada terjemahan,
+// tampil nama asli dari backend.
+const CATALOG_LABELS = {
+  en: {
+    categories: { 1: "Student", 2: "Worker", 3: "Family", 4: "Tourist" },
+    visaTypes: { 1: "Student Visa", 2: "Work Visa", 3: "Family Visa", 4: "Visit Visa" },
+  },
+};
+
+function catalogLabel(t, language, group, item) {
+  if (!item) return undefined;
+  const key = `catalog.${group}.${item.id}`;
+  const shared = t(key);
+  if (shared && shared !== key) return shared;
+  return CATALOG_LABELS[language]?.[group]?.[item.id] ?? item.name;
+}
+
 const empty = {
   city_id: "1",
   category_id: "1",
@@ -118,6 +137,7 @@ function MemberFormField({
   max,
   error,
   required,
+  maxLength,
 }) {
   return (
     <FormField
@@ -130,6 +150,7 @@ function MemberFormField({
       max={max}
       error={error}
       required={required}
+      maxLength={maxLength}
     />
   );
 }
@@ -242,6 +263,7 @@ export default function MemberPortal({ user, onLogout }) {
   const summaryCards = [
     {
       title: t("member.summaryPassportNik"),
+      accent: "navy",
       icon: IdCard,
       lines: [
         {
@@ -253,6 +275,7 @@ export default function MemberPortal({ user, onLogout }) {
     },
     {
       title: t("member.summaryResidence"),
+      accent: "rose",
       icon: MapPin,
       lines: [
         {
@@ -266,11 +289,12 @@ export default function MemberPortal({ user, onLogout }) {
     },
     {
       title: t("member.summaryCategory"),
+      accent: "navy",
       icon: GraduationCap,
       lines: [
         {
           label: t("member.category"),
-          value: profile?.category?.name || notFilled,
+          value: catalogLabel(t, language, "categories", profile?.category) || notFilled,
         },
         {
           label: t("member.institution"),
@@ -280,17 +304,19 @@ export default function MemberPortal({ user, onLogout }) {
     },
     {
       title: t("member.summaryVisa"),
+      accent: "blue",
       icon: CalendarDays,
       lines: [
         {
           label: t("member.visaType"),
-          value: profile?.visa_type?.name || notFilled,
+          value: catalogLabel(t, language, "visaTypes", profile?.visa_type) || notFilled,
         },
         { label: t("member.visaStatus"), value: visaStatusLabel },
       ],
     },
     {
       title: t("member.summaryContact"),
+      accent: "blue",
       icon: Phone,
       lines: [
         { label: t("member.phone"), value: profile?.phone || notFilled },
@@ -299,6 +325,7 @@ export default function MemberPortal({ user, onLogout }) {
     },
     {
       title: t("member.summaryCoordinates"),
+      accent: "rose",
       icon: Globe2,
       lines: [
         {
@@ -310,6 +337,18 @@ export default function MemberPortal({ user, onLogout }) {
       ],
     },
   ];
+  // Warna aksen kartu ringkasan (ditulis lengkap agar terbaca Tailwind).
+  const accentClass = {
+    navy: { icon: "bg-blue-50 text-[#0b2b62]", bar: "bg-[#0b2b62]" },
+    blue: { icon: "bg-blue-50 text-blue-700", bar: "bg-blue-600" },
+    rose: { icon: "bg-rose-50 text-rose-700", bar: "bg-rose-500" },
+  };
+  const visaHeroClass = {
+    success: "from-emerald-600 to-emerald-700",
+    warning: "from-amber-500 to-amber-600",
+    danger: "from-rose-500 to-rose-600",
+    muted: "from-slate-400 to-slate-500",
+  }[visaStatus.tone];
   const mapLoadError = categoryCitiesQuery.error
     ? getRequestErrorSummary(
         categoryCitiesQuery.error,
@@ -416,6 +455,15 @@ export default function MemberPortal({ user, onLogout }) {
       documents: files,
       t,
     });
+    // NIK wajib diisi dan harus tepat 16 digit angka.
+    const nik = String(form.nik || "").trim();
+    if (!nik) {
+      check.fieldErrors.nik = t("validation.required", { field: t("member.nik") });
+      check.hasErrors = true;
+    } else if (!/^[0-9]{16}$/.test(nik)) {
+      check.fieldErrors.nik = t("validation.nikDigits");
+      check.hasErrors = true;
+    }
     if (check.hasErrors) {
       setFieldErrors(check.fieldErrors);
       const summary = t("feedback.formValidationError");
@@ -482,11 +530,11 @@ export default function MemberPortal({ user, onLogout }) {
     : "";
 
   return (
-    <main className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+    <main className="min-h-screen bg-gradient-to-b from-[#e8eef9] via-slate-50 to-white text-slate-900">
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0b2b62] text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0b2b62] to-[#1f63c6] text-white shadow-md">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
@@ -497,7 +545,7 @@ export default function MemberPortal({ user, onLogout }) {
           <div className="flex flex-wrap items-center justify-end gap-3">
             <LanguageSwitcher />
             <div className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xs font-bold text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0b2b62] text-xs font-bold text-white">
                 {initials}
               </span>
               <span className="min-w-0">
@@ -534,22 +582,24 @@ export default function MemberPortal({ user, onLogout }) {
           onDismiss={() => setMessage("")}
         />
         <section className="grid items-stretch gap-5 lg:grid-cols-12">
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-8">
-            <div className="flex flex-col gap-5 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-800 text-lg font-bold text-white">
+          <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:col-span-8">
+            <div className="relative flex flex-col gap-5 overflow-hidden bg-gradient-to-br from-[#0b2b62] via-[#14408d] to-[#1f63c6] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <span className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-white/10" aria-hidden="true" />
+              <span className="pointer-events-none absolute -bottom-20 right-40 h-40 w-40 rounded-full bg-white/5" aria-hidden="true" />
+              <div className="relative flex min-w-0 items-center gap-4">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold text-white ring-2 ring-white/30">
                   {initials}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="truncate text-xl font-bold">
+                    <h1 className="truncate text-2xl font-bold">
                       {user?.name || t("member.wniMember")}
                     </h1>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
                         profile
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                          : "border-amber-200 bg-amber-50 text-amber-800"
+                          ? "border-emerald-300/60 bg-emerald-400/20 text-emerald-100"
+                          : "border-amber-300/60 bg-amber-400/20 text-amber-100"
                       }`}
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -558,11 +608,16 @@ export default function MemberPortal({ user, onLogout }) {
                         : t("member.profileIncomplete")}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-slate-500">
-                    {profile?.city?.name || selectedCity?.name || t("member.cityNotSelected")}
-                    <span className="px-1.5" aria-hidden="true">·</span>
-                    {profile?.category?.name || t("member.categoryNotSelected")}
-                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2 text-xs font-medium">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {profile?.city?.name || selectedCity?.name || t("member.cityNotSelected")}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
+                      <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                      {catalogLabel(t, language, "categories", profile?.category) || t("member.categoryNotSelected")}
+                    </span>
+                  </div>
                 </div>
               </div>
               <button
@@ -572,24 +627,24 @@ export default function MemberPortal({ user, onLogout }) {
                   setMessage("");
                   setEditOpen(true);
                 }}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0b2b62] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#123b7c] focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+                className="relative inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#0b2b62] shadow-md transition hover:-translate-y-0.5 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#14408d]"
               >
                 <Building2 className="h-4 w-4" aria-hidden="true" />
                 {t("member.editProfileLocation")}
               </button>
             </div>
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {summaryCards.map(({ title, icon: Icon, lines }) => (
+            <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-3">
+              {summaryCards.map(({ title, icon: Icon, lines, accent }) => (
                 <article
                   key={title}
-                  className="min-w-0 rounded-xl border border-slate-200 bg-white p-4"
+                  className="relative min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 pt-5 transition hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <span className={`absolute inset-x-0 top-0 h-1 ${accentClass[accent].bar}`} aria-hidden="true" />
+                  <div className="flex items-center gap-2.5">
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${accentClass[accent].icon}`}>
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
                     <h2 className="text-sm font-semibold text-slate-700">{title}</h2>
-                    <Icon
-                      className="h-4 w-4 shrink-0 text-slate-400"
-                      aria-hidden="true"
-                    />
                   </div>
                   <dl className="mt-3 space-y-2">
                     {lines.map(({ label, value }) => (
@@ -606,7 +661,7 @@ export default function MemberPortal({ user, onLogout }) {
             </div>
           </article>
 
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-4">
+          <article className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#14408d]">
@@ -620,23 +675,24 @@ export default function MemberPortal({ user, onLogout }) {
                 {visaStatusLabel}
               </span>
             </div>
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
-              <span className="text-sm font-medium text-blue-900">
+            <div className={`relative mt-5 overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-white shadow-md ${visaHeroClass}`}>
+              <span className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/15" aria-hidden="true" />
+              <span className="relative block text-sm font-medium text-white/85">
                 {t("member.remainingValidity")}
               </span>
-              <strong className="text-right text-lg font-bold text-[#0b2b62]">
+              <strong className="relative mt-1 block text-2xl font-bold">
                 {daysRemaining}
               </strong>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-slate-200 p-3">
-                <p className="text-xs text-slate-500">{t("member.visaStartDate")}</p>
+              <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3">
+                <p className="text-xs text-blue-700">{t("member.visaStartDate")}</p>
                 <p className="mt-1 text-sm font-semibold text-slate-800">
                   {displayDate(profile?.visa_start_date)}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 p-3">
-                <p className="text-xs text-slate-500">{t("member.visaEndDate")}</p>
+              <div className="rounded-xl border border-rose-100 bg-rose-50/60 p-3">
+                <p className="text-xs text-rose-700">{t("member.visaEndDate")}</p>
                 <p className="mt-1 text-sm font-semibold text-slate-800">
                   {displayDate(profile?.visa_end_date)}
                 </p>
@@ -649,13 +705,18 @@ export default function MemberPortal({ user, onLogout }) {
           </article>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0b2b62] to-[#1f63c6] text-white shadow-md">
+                <Globe2 className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
               <h2 className="text-lg font-bold">{t("member.aggregateMapTitle")}</h2>
               <p className="mt-1 text-sm text-slate-500">
                 {t("member.aggregateMapDescription")}
               </p>
+              </div>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               <label className="relative">
@@ -671,7 +732,7 @@ export default function MemberPortal({ user, onLogout }) {
                   <option value="">{t("member.allCategories")}</option>
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
-                      {category.name}
+                      {catalogLabel(t, language, "categories", category)}
                     </option>
                   ))}
                 </select>
@@ -732,7 +793,7 @@ export default function MemberPortal({ user, onLogout }) {
                 {t("member.aggregateMapLegend")}
               </span>
             </div>
-            <aside className="flex flex-col rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-4">
+            <aside className="flex flex-col rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50 to-white p-4 lg:col-span-4">
               <div>
                 <h3 className="text-sm font-semibold text-slate-700">
                   {t("member.selectedRegionStatistics")}
@@ -744,7 +805,8 @@ export default function MemberPortal({ user, onLogout }) {
                   {mapCity?.province || profile?.country || t("member.countryNotAvailable")}
                 </p>
               </div>
-              <div className="mt-5 rounded-xl bg-[#0b2b62] p-4 text-white">
+              <div className="relative mt-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b2b62] to-[#1f63c6] p-4 text-white shadow-md">
+                <span className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/10" aria-hidden="true" />
                 <p className="text-sm text-blue-100">{t("member.totalWniRecorded")}</p>
                 <p className="mt-2 text-4xl font-bold">
                   {Number(mapCity?.wni_count || 0).toLocaleString(
@@ -843,6 +905,8 @@ export default function MemberPortal({ user, onLogout }) {
                     onChange={change}
                     label={t("member.nik")}
                     name="nik"
+                    maxLength={16}
+                    required
                     error={fieldErrors.nik}
                   />
                   <MemberFormField
@@ -918,7 +982,7 @@ export default function MemberPortal({ user, onLogout }) {
                     >
                       {categories.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name}
+                          {catalogLabel(t, language, "categories", item)}
                         </option>
                       ))}
                     </select>
@@ -964,10 +1028,12 @@ export default function MemberPortal({ user, onLogout }) {
                       onChange={change}
                       className={`w-full rounded-lg border bg-white px-3 py-2.5 text-sm ${fieldErrors.visa_type_id ? "border-rose-500" : "border-slate-300"}`}
                     >
-                      <option value="">{t("member.notFilled")}</option>
+                      <option value="" disabled>
+                        {t("auth.selectVisa")}
+                      </option>
                       {visaTypes.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name}
+                          {catalogLabel(t, language, "visaTypes", item)}
                         </option>
                       ))}
                     </select>
