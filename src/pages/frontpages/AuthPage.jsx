@@ -4,6 +4,9 @@ import { useLanguage } from "../../context/useLanguage.js";
 import { useToast } from "../../context/toastStore.js";
 import { useWniData } from "../../context/useWniData.js";
 import { usePageMetadata } from "../../hooks/usePageMetadata.js";
+import IndonesiaBackdrop from "../../components/common/IndonesiaBackdrop.jsx";
+import logo from "../../assets/logo-kjri.jpg";
+import LandingPage from "./LandingPage.jsx";
 import LanguageSwitcher from "../../components/common/LanguageSwitcher.jsx";
 import FeedbackBanner from "../../components/common/FeedbackBanner.jsx";
 import HomeCoordinatePickerMap from "../../components/maps/HomeCoordinatePickerMap.jsx";
@@ -26,7 +29,6 @@ import {
   Loader2,
   LockKeyhole,
   MapPin,
-  ShieldCheck,
   UserRound,
 } from "lucide-react";
 
@@ -88,7 +90,7 @@ export default function AuthPage() {
   const { t, language } = useLanguage();
   const toast = useToast();
   const { cities: apiCities } = useWniData();
-  const [mode, setMode] = useState("login");
+  const [mode, setMode] = useState(authNoticeKey ? "login" : "home");
   const [form, setForm] = useState(initialForm);
   const [documents, setDocuments] = useState({ passport: null, visa: null });
   const [agreed, setAgreed] = useState(false);
@@ -99,10 +101,16 @@ export default function AuthPage() {
   const todayDate = getLocalTodayDate();
 
   usePageMetadata({
-    title: mode === "login"
+    title: mode === "home"
+      ? language === "id" ? "Sistem Pendataan WNI di China | KJRI China" : "Indonesian Citizen Registry in China | KJRI China"
+      : mode === "login"
       ? language === "id" ? "Masuk | KJRI China" : "Login | KJRI China"
       : language === "id" ? "Pendaftaran WNI | KJRI China" : "WNI Registration | KJRI China",
-    description: mode === "login"
+    description: mode === "home"
+      ? language === "id"
+        ? "Portal pendataan WNI di China: daftar profil, kelola dokumen paspor dan visa, serta pantau masa berlaku visa."
+        : "Registry for Indonesian citizens in China: register, manage passport and visa documents, and track visa validity."
+      : mode === "login"
       ? language === "id"
         ? "Masuk ke portal pendataan WNI KJRI China."
         : "Login to the KJRI China Indonesian citizen registration portal."
@@ -121,6 +129,7 @@ export default function AuthPage() {
 
   function switchMode(nextMode) {
     setMode(nextMode);
+    window.scrollTo({ top: 0 });
     setForm(initialForm);
     setDocuments({ passport: null, visa: null });
     setAgreed(false);
@@ -266,10 +275,16 @@ export default function AuthPage() {
   return (
     <main className="min-h-screen bg-[#f3f6fb] text-slate-900">
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
-        <a href="/" className="flex items-center gap-3" aria-label="KJRI China">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0b2b62] text-white">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </span>
+        <a
+          href="/"
+          onClick={(event) => {
+            event.preventDefault();
+            switchMode("home");
+          }}
+          className="flex items-center gap-3"
+          aria-label="KJRI China"
+        >
+          <img src={logo} alt="Logo Konsulat Jenderal Republik Indonesia Guangzhou" className="h-11 w-11 shrink-0 rounded-full object-cover" />
           <span>
             <span className="block text-sm font-bold leading-5 text-[#0b2b62]">
               KJRI China
@@ -298,12 +313,16 @@ export default function AuthPage() {
         </nav>
       </header>
 
-      {mode === "login" ? (
-        <section className="mx-auto flex w-full max-w-5xl justify-center px-4 py-10 sm:py-14">
-          <div className="w-full max-w-[530px] rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_8px_28px_rgba(15,40,80,0.06)] sm:p-10">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#0b2b62]">
-              <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-            </div>
+      {mode === "home" ? (
+        <LandingPage
+          language={language}
+          onLogin={() => switchMode("login")}
+          onRegister={() => switchMode("register")}
+        />
+      ) : mode === "login" ? (
+        <IndonesiaBackdrop className="login-page flex min-h-[calc(100vh-4rem)] w-full items-center justify-center px-4 pb-32 pt-10">
+          <div className="login-card text-slate-900 w-full max-w-[530px] rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_8px_28px_rgba(15,40,80,0.06)] sm:p-10">
+            <img src={logo} alt="" className="login-icon mx-auto mb-4 h-24 w-24 rounded-full object-cover" />
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-bold tracking-tight">
                 {t("auth.loginTitle")}
@@ -357,7 +376,9 @@ export default function AuthPage() {
               </button>
             </p>
           </div>
-        </section>
+          <p className="absolute inset-x-0 bottom-16 px-4 text-center text-xs drop-shadow">
+          </p>
+        </IndonesiaBackdrop>
       ) : (
         <section
           ref={formTopRef}

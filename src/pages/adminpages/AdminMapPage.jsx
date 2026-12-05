@@ -1,3 +1,4 @@
+import { formatName } from "../../utils/formatName.js";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, MapPinned, UserRound } from "lucide-react";
@@ -218,7 +219,7 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
                 {t("map.profilePin")}
               </p>
               <h2 className="mt-1 text-lg font-bold">
-                {selectedProfile?.user?.name || t("map.savedLocations")}
+                {formatName(selectedProfile?.user?.name) || t("map.savedLocations")}
               </h2>
             </div>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">
@@ -229,8 +230,8 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
             <>
               <div className="mt-4 flex items-center gap-3">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0b2b62] text-base font-bold text-white">
-                  {selectedProfile.user?.name
-                    ?.split(/\s+/)
+                  {formatName(selectedProfile.user?.name)
+                    .split(/\s+/)
                     .map((part) => part[0])
                     .slice(0, 2)
                     .join("") || (
@@ -239,7 +240,7 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
                 </span>
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-slate-900">
-                    {selectedProfile.user?.name}
+                    {formatName(selectedProfile.user?.name)}
                   </p>
                   <p className="truncate text-sm text-slate-500">
                     {selectedProfile.user?.email}
