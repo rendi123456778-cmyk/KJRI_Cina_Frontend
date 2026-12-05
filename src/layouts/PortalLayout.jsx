@@ -1,3 +1,4 @@
+import { formatName } from "../utils/formatName.js";
 import { useState } from "react";
 import { LogOut, Menu } from "lucide-react";
 import AdminSidebar from "../components/common/AdminSidebar.jsx";
@@ -55,14 +56,14 @@ export default function PortalLayout({
             <div className="hidden h-9 border-l border-slate-200 sm:block" />
             <div className="hidden text-right sm:block">
               <p className="max-w-40 truncate text-sm font-bold">
-                {user?.name || t("common.adminConsole")}
+                {formatName(user?.name) || t("common.adminConsole")}
               </p>
               <p className="text-sm text-slate-500">KJRI China</p>
             </div>
             <div
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0b2b62] text-sm font-bold text-white"
-              aria-label={user?.name || t("common.adminConsole")}
-              title={user?.name || t("common.adminConsole")}
+              aria-label={formatName(user?.name) || t("common.adminConsole")}
+              title={formatName(user?.name) || t("common.adminConsole")}
             >
               {initials}
             </div>
@@ -77,7 +78,11 @@ export default function PortalLayout({
             </button>
           </div>
         </header>
-        <main className="min-w-0 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 p-4 sm:p-6 lg:p-8">
+          <div key={active} className="page-animate">
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );

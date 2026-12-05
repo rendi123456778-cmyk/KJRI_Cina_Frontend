@@ -1,10 +1,9 @@
+import logo from "../../assets/logo-kjri.jpg";
 import {
   LayoutDashboard,
   MapPinned,
   UsersRound,
   CalendarDays,
-  ShieldCheck,
-  Plus,
   X,
 } from "lucide-react";
 import { useLanguage } from "../../context/useLanguage.js";
@@ -25,9 +24,7 @@ export default function AdminSidebar({ open, active, onNavigate, onClose }) {
       aria-label={t("common.mainMenu")}
     >
       <div className="flex items-center gap-3 px-2 pb-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0b2b62] text-white shadow-sm">
-          <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-        </div>
+        <img src={logo} alt="Logo Konsulat Jenderal Republik Indonesia Guangzhou" className="h-11 w-11 shrink-0 rounded-full object-cover" />
         <div>
           <p className="text-base font-bold tracking-tight text-slate-900">
             KJRI China
@@ -72,26 +69,6 @@ export default function AdminSidebar({ open, active, onNavigate, onClose }) {
         ))}
       </nav>
 
-      <div className="mt-auto rounded-2xl bg-[#0b2b62] p-4 text-white shadow-sm">
-        <p className="flex items-center gap-2 text-sm font-bold">
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          {t("common.newData")}
-        </p>
-        <p className="mt-1 text-sm leading-5 text-blue-100">
-          {t("common.newDataDescription")}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            onNavigate("Data WNI");
-            onClose();
-          }}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-white px-3 py-2.5 text-sm font-bold text-[#0b2b62] hover:bg-blue-50"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          {t("common.addWni")}
-        </button>
-      </div>
     </aside>
   );
 }

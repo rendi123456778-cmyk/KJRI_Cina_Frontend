@@ -1,7 +1,7 @@
-import axios from "axios";
+﻿import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://kjri.chinadb.wefgis.com/api",
+  baseURL: "/api",
   headers: {
     Accept: "application/json",
   },

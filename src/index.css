@@ -47,3 +47,124 @@ textarea {
 button {
   cursor: pointer;
 }
+
+/* Animasi landing page */
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes floating {
+  50% { transform: translateY(-10px); }
+}
+
+.fade-up { animation: fade-up 0.7s ease both; }
+.floating { animation: floating 5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fade-up, .floating { animation: none; }
+}
+
+/* Interaksi halaman admin dan login */
+@keyframes rise {
+  from { opacity: 0; translate: 0 14px; }
+}
+
+/* "backwards" agar popup dan peta tidak terpengaruh setelah animasi selesai */
+.page-animate > div > :is(header, section, form) {
+  animation: rise 0.5s ease backwards;
+}
+.page-animate > div > :nth-child(2) { animation-delay: 0.08s; }
+.page-animate > div > :nth-child(3) { animation-delay: 0.16s; }
+.page-animate > div > :nth-child(4) { animation-delay: 0.24s; }
+
+.page-animate > div > section,
+.page-animate article {
+  transition: box-shadow 0.3s, border-color 0.3s, translate 0.3s;
+}
+.page-animate article:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 10px 24px rgb(11 43 98 / 0.1);
+}
+.page-animate article.stat-card:hover { translate: 0 -4px; }
+
+.page-animate tbody tr { transition: background-color 0.2s, box-shadow 0.2s; }
+.page-animate tbody tr:hover {
+  background-color: #eff6ff;
+  box-shadow: inset 4px 0 0 #0b2b62;
+}
+
+.page-animate :is(input, select) { transition: border-color 0.2s, box-shadow 0.2s; }
+.page-animate :is(input, select):hover { border-color: #93c5fd; }
+:is(.page-animate, .login-page) button { transition: all 0.2s; }
+:is(.page-animate, .login-page) button:not(:disabled):active { scale: 0.96; }
+.page-animate header button:not(:disabled):hover { translate: 0 -2px; }
+
+aside nav button:hover { translate: 4px 0; }
+aside nav button { transition: all 0.2s; }
+
+/* Halaman login: gaya asli, hanya ditambah interaksi */
+.login-card {
+  animation: rise 0.6s ease backwards;
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+.login-card:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 16px 40px rgb(15 40 80 / 0.12);
+}
+.login-icon { transition: scale 0.3s, rotate 0.3s; }
+.login-card:hover .login-icon { scale: 1.1; rotate: -6deg; }
+.login-page input { transition: border-color 0.2s, box-shadow 0.2s; }
+.login-page input:hover { border-color: #93c5fd; }
+.login-page button:not(:disabled):hover {
+  translate: 0 -2px;
+  box-shadow: 0 8px 18px rgb(11 43 98 / 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-animate *, .login-card, .login-icon, .login-page button, aside nav button {
+    animation: none !important;
+    transition: none !important;
+    translate: none !important;
+  }
+}
+
+/* Background Indonesia bergerak */
+.backdrop-slide { position: absolute; inset: 0; z-index: -20; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.backdrop-slide.is-active { opacity: 1; pointer-events: auto; }
+.backdrop-art {
+  position: absolute; inset: -24px;
+  translate: calc(var(--mx, 0) * -30px) calc(var(--my, 0) * -20px);
+  transition: translate 0.4s ease-out;
+}
+.backdrop-slide.is-active .backdrop-art { animation: zoom-pan 12s ease-in-out infinite alternate; }
+@keyframes zoom-pan { to { scale: 1.07; } }
+@keyframes drift { 50% { transform: translateX(70px); } }
+@keyframes wave { to { transform: translateX(200px); } }
+@keyframes sail { from { translate: -150px 0; } to { translate: 1200px 0; } }
+@keyframes glow { 50% { opacity: 0.7; } }
+@keyframes ping-pin { to { r: 34px; opacity: 0; } }
+@keyframes dash { to { stroke-dashoffset: -200; } }
+@keyframes map-drift { 50% { translate: 0 -16px; } }
+.drift { animation: drift 14s ease-in-out infinite; }
+.wave { animation: wave 8s linear infinite; }
+.wave-reverse { animation-direction: reverse; animation-duration: 11s; }
+.sail { translate: 0 0; }
+.sail path { animation: sail 26s linear infinite; }
+.glow { animation: glow 5s ease-in-out infinite; }
+.map-drift { animation: map-drift 9s ease-in-out infinite; }
+.island { fill: #34d399; stroke: #ecfdf5; stroke-width: 2; transition: fill 0.3s; }
+.island:hover { fill: #fbbf24; }
+.route { stroke-dasharray: 10 10; animation: dash 8s linear infinite; }
+.ping { animation: ping-pin 2.4s ease-out infinite; }
+.pin text { opacity: 0.75; transition: opacity 0.2s; }
+.pin:hover text { opacity: 1; font-size: 32px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-art, .backdrop-art * { animation: none !important; translate: none !important; }
+}

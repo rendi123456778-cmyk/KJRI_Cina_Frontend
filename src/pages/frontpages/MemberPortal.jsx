@@ -1,3 +1,4 @@
+import { formatName } from "../../utils/formatName.js";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -502,7 +503,7 @@ export default function MemberPortal({ user, onLogout }) {
               </span>
               <span className="min-w-0">
                 <span className="block max-w-36 truncate text-sm font-semibold">
-                  {user?.name || t("member.wniMember")}
+                  {formatName(user?.name) || t("member.wniMember")}
                 </span>
                 <span className="block max-w-36 truncate text-xs text-slate-500">
                   {profile?.city?.name || selectedCity?.name || t("member.cityNotSelected")}
@@ -543,7 +544,7 @@ export default function MemberPortal({ user, onLogout }) {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="truncate text-xl font-bold">
-                      {user?.name || t("member.wniMember")}
+                      {formatName(user?.name) || t("member.wniMember")}
                     </h1>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
@@ -827,7 +828,7 @@ export default function MemberPortal({ user, onLogout }) {
                   </h3>
                   <FormField
                     label={t("member.name")}
-                    value={user?.name}
+                    value={formatName(user?.name)}
                     onChange={() => {}}
                     readOnly
                   />

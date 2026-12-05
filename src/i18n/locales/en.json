@@ -18,7 +18,7 @@
     "loading": "Loading..."
   },
   "nav": {
-    "summary": "Dashboard Overview",
+    "summary": "Dashboard",
     "map": "Map & Home Pins",
     "profiles": "WNI Records",
     "visa": "Visa Expiration"
@@ -74,7 +74,7 @@
     "visaExpired": "Expired visas",
     "expiredStatus": "Expired status",
     "followUp": "Follow up",
-    "title": "WNI Registration Summary",
+    "title": "WNI Registration Dashboard",
     "subtitle": "Monitor WNI totals, city distribution, and visa expiration dates.",
     "loading": "Loading summary from Laravel...",
     "statistics": "Registration statistics",
@@ -206,7 +206,7 @@
     "breadcrumb": "Dashboard / WNI records",
     "title": "WNI master records",
     "subtitle": "Search, review, and manage registered profiles.",
-    "export": "Export CSV",
+    "export": "Export Data",
     "add": "Add WNI",
     "searchName": "Search WNI name...",
     "allCities": "All cities",

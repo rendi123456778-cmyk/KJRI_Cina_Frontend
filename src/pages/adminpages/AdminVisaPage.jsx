@@ -1,3 +1,4 @@
+import { formatName } from "../../utils/formatName.js";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -189,7 +190,7 @@ export default function AdminVisaPage({ onOpenProfile }) {
         {stats.map(({ label, value, icon: Icon, tone }) => (
           <article
             key={label}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            className="stat-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           >
             <span
               className={`flex h-11 w-11 items-center justify-center rounded-xl ${iconTones[tone]}`}
@@ -341,7 +342,7 @@ export default function AdminVisaPage({ onOpenProfile }) {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-slate-900">
-                      {row.user?.name || "—"}
+                      {formatName(row.user?.name) || "—"}
                     </h3>
                     <p className="mt-1 text-sm text-slate-500">
                       {row.city?.name || "—"}

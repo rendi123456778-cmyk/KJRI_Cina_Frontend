@@ -1,3 +1,8 @@
+import ExportMenu from "../../components/common/ExportMenu.jsx";
+import { exportProfiles, fetchAllProfiles } from "../../utils/exportWni.js";
+import Pagination from "../../components/common/Pagination.jsx";
+import { downloadDataSheet } from "../../utils/dataSheet.js";
+import { formatName } from "../../utils/formatName.js";
 import { useEffect, useRef, useState } from "react";
 import {
   Briefcase,
@@ -391,7 +396,8 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
 
     if (confirmTarget.type === "profile") {
       const targetProfile = confirmTarget.profile;
-      const name = targetProfile.user?.name || targetProfile.user?.email || "";
+      const name =
+        formatName(targetProfile.user?.name) || targetProfile.user?.email || "";
       try {
         await deleteProfileMutation.mutateAsync(targetProfile.id);
         if (detail?.id === targetProfile.id) setDetail(null);
@@ -502,7 +508,31 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
     }
   }
 
-  async function exportCsv() {
+  async function handleDataSheet(profile, documentType) {
+    setDownloadingKey(`${profile.id}-${documentType}`);
+    const toastId = toast.loading(t("feedback.preparingFile"));
+    try {
+      // Ambil detail supaya NIK dan data lainnya lengkap
+      const response = await api.get(`/admin/profiles/${profile.id}`);
+      await downloadDataSheet(response.data.data, documentType);
+      toast.update(toastId, {
+        type: "success",
+        message: t("feedback.downloadSuccess"),
+      });
+    } catch (requestError) {
+      const message = getRequestErrorSummary(
+        requestError,
+        t,
+        "profiles.downloadError",
+      );
+      setError(message);
+      toast.update(toastId, { type: "error", message });
+    } finally {
+      setDownloadingKey("");
+    }
+  }
+
+  async function handleExport(format) {
     setError("");
     setExporting(true);
     const toastId = toast.loading(t("feedback.preparingFile"));
@@ -510,22 +540,13 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
       const params = Object.fromEntries(
         Object.entries(appliedFilters).filter(([, value]) => value !== ""),
       );
-      const response = await api.get("/admin/profiles/export", {
-        params,
-        responseType: "blob",
-      });
-      const url = URL.createObjectURL(response.data);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "data-wni.csv";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      exportProfiles(await fetchAllProfiles(api, params), format);
       toast.update(toastId, {
         type: "success",
         message: t("feedback.exportSuccess"),
       });
     } catch (requestError) {
-      const message = await extractBlobErrorMessage(
+      const message = getRequestErrorSummary(
         requestError,
         t,
         "profiles.exportError",
@@ -567,19 +588,12 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={exportCsv}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-          >
-            {exporting && (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            )}
-            <span>
-              {exporting ? t("feedback.preparingFile") : t("profiles.export")}
-            </span>
-          </button>
+          <ExportMenu
+            busy={exporting}
+            label={t("profiles.export")}
+            busyLabel={t("feedback.preparingFile")}
+            onSelect={handleExport}
+          />
           <button
             type="button"
             onClick={openCreate}
@@ -727,7 +741,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                         onClick={() => showDetail(profile)}
                         className="font-semibold text-[#0b2b62] hover:underline"
                       >
-                        {profile.user?.name}
+                        {formatName(profile.user?.name)}
                       </button>
                       <p className="mt-0.5 text-sm text-slate-500">
                         {profile.user?.email}
@@ -765,11 +779,39 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                       <div className="flex justify-end gap-1.5">
                         <button
                           type="button"
+                          disabled={downloadingKey === `${profile.id}-passport`}
+                          onClick={() => handleDataSheet(profile, "passport")}
+                          title={t("profiles.passportShort")}
+                          aria-label={t("profiles.passportShort")}
+                          className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
+                        >
+                          {downloadingKey === `${profile.id}-passport` ? (
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <IdCard className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={downloadingKey === `${profile.id}-visa`}
+                          onClick={() => handleDataSheet(profile, "visa")}
+                          title={t("profiles.visaShort")}
+                          aria-label={t("profiles.visaShort")}
+                          className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
+                        >
+                          {downloadingKey === `${profile.id}-visa` ? (
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <FileDown className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
                           disabled={rowLoading}
                           onClick={() => showDetail(profile)}
-                          aria-label={t("profiles.view")}
                           title={t("profiles.view")}
-                          className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62] disabled:opacity-50"
+                          aria-label={t("profiles.view")}
+                          className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
                         >
                           {rowLoading ? (
                             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -781,52 +823,18 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                           type="button"
                           disabled={rowLoading}
                           onClick={() => openEdit(profile)}
-                          aria-label={t("profiles.edit")}
                           title={t("profiles.edit")}
-                          className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62] disabled:opacity-50"
+                          aria-label={t("profiles.edit")}
+                          className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
                         >
                           <Pencil className="h-4 w-4" aria-hidden="true" />
                         </button>
-                        {profile.has_passport_document && (
-                          <button
-                            type="button"
-                            disabled={downloadingKey === `${profile.id}-passport`}
-                            onClick={() => downloadDocument(profile, "passport")}
-                            aria-label={t("profiles.passportShort")}
-                            title={t("profiles.passportShort")}
-                            className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62] disabled:opacity-50"
-                          >
-                            {downloadingKey === `${profile.id}-passport` ? (
-                              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                            ) : (
-                              <FileDown className="h-4 w-4" aria-hidden="true" />
-                            )}
-                          </button>
-                        )}
-                        {profile.has_visa_document && (
-                          <button
-                            type="button"
-                            disabled={downloadingKey === `${profile.id}-visa`}
-                            onClick={() => downloadDocument(profile, "visa")}
-                            aria-label={t("profiles.visaShort")}
-                            title={t("profiles.visaShort")}
-                            className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62] disabled:opacity-50"
-                          >
-                            {downloadingKey === `${profile.id}-visa` ? (
-                              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                            ) : (
-                              <FileDown className="h-4 w-4" aria-hidden="true" />
-                            )}
-                          </button>
-                        )}
                         <button
                           type="button"
-                          onClick={() =>
-                            setConfirmTarget({ type: "profile", profile })
-                          }
-                          aria-label={t("profiles.delete")}
+                          onClick={() => setConfirmTarget({ type: "profile", profile })}
                           title={t("profiles.delete")}
-                          className="rounded-lg border border-rose-100 p-2 text-rose-600 transition hover:bg-rose-50"
+                          aria-label={t("profiles.delete")}
+                          className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-rose-100 text-rose-600 hover:bg-rose-50"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -861,24 +869,14 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
               ? t("profiles.loading")
               : `${pagination?.from ?? 0}–${pagination?.to ?? 0} ${t("profiles.showing")} ${pagination?.total ?? 0} ${t("profiles.profilesUnit")}`}
           </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={!pagination?.prev_page_url || loading}
-              onClick={() => loadProfiles(pagination.current_page - 1)}
-              className="rounded-md border border-slate-200 px-3 py-1.5 disabled:opacity-40"
-            >
-              {t("profiles.previous")}
-            </button>
-            <button
-              type="button"
-              disabled={!pagination?.next_page_url || loading}
-              onClick={() => loadProfiles(pagination.current_page + 1)}
-              className="rounded-md border border-slate-200 px-3 py-1.5 disabled:opacity-40"
-            >
-              {t("profiles.next")}
-            </button>
-          </div>
+          <Pagination
+            current={pagination?.current_page}
+            last={pagination?.last_page}
+            disabled={loading}
+            onChange={(nextPage) => loadProfiles(nextPage)}
+            previousLabel={t("profiles.previous")}
+            nextLabel={t("profiles.next")}
+          />
         </footer>
       </section>
 
@@ -1361,7 +1359,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-base font-bold text-slate-900">
-                          {detail.user?.name}
+                          {formatName(detail.user?.name)}
                         </h3>
                         <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                           {t("profiles.registeredBadge")}
@@ -1380,7 +1378,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                     </h3>
                     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
                       {[
-                        [t("profiles.fullName"), detail.user?.name],
+                        [t("profiles.fullName"), formatName(detail.user?.name)],
                         [t("profiles.nik"), detail.nik],
                         [t("profiles.birthPlace"), detail.birth_place],
                         [t("profiles.birthDate"), displayDate(detail.birth_date)],
@@ -1629,24 +1627,20 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                 {t("profiles.detailFooterStatus")}
               </p>
               <div className="flex flex-wrap justify-end gap-2">
-                {detail.has_passport_document && (
-                  <button
+                <button
                     type="button"
-                    onClick={() => downloadDocument(detail, "passport")}
+                    onClick={() => handleDataSheet(detail, "passport")}
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
                   >
                     {t("profiles.downloadPassport")}
                   </button>
-                )}
-                {detail.has_visa_document && (
-                  <button
+                <button
                     type="button"
-                    onClick={() => downloadDocument(detail, "visa")}
+                    onClick={() => handleDataSheet(detail, "visa")}
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
                   >
                     {t("profiles.downloadVisa")}
                   </button>
-                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -1684,13 +1678,13 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                   confirmTarget.documentType === "passport"
                     ? t("profiles.passportShort")
                     : t("profiles.visaShort"),
-                name: confirmTarget.profile?.user?.name || "",
+                name: formatName(confirmTarget.profile?.user?.name),
               })
             : t("confirm.deleteProfileDesc")
         }
         targetName={
           confirmTarget?.type === "profile"
-            ? confirmTarget.profile?.user?.name ||
+            ? formatName(confirmTarget.profile?.user?.name) ||
               confirmTarget.profile?.user?.email
             : ""
         }
