@@ -1,7 +1,6 @@
 import ExportMenu from "../../components/common/ExportMenu.jsx";
 import { exportProfiles, fetchAllProfiles } from "../../utils/exportWni.js";
 import Pagination from "../../components/common/Pagination.jsx";
-import { downloadDataSheet } from "../../utils/dataSheet.js";
 import { formatName } from "../../utils/formatName.js";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -511,30 +510,6 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
     }
   }
 
-  async function handleDataSheet(profile, documentType) {
-    setDownloadingKey(`${profile.id}-${documentType}`);
-    const toastId = toast.loading(t("feedback.preparingFile"));
-    try {
-      // ambil detail lengkap sebelum form edit dibuka.
-      const response = await api.get(`/admin/profiles/${profile.id}`);
-      await downloadDataSheet(response.data.data, documentType);
-      toast.update(toastId, {
-        type: "success",
-        message: t("feedback.downloadSuccess"),
-      });
-    } catch (requestError) {
-      const message = getRequestErrorSummary(
-        requestError,
-        t,
-        "profiles.downloadError",
-      );
-      setError(message);
-      toast.update(toastId, { type: "error", message });
-    } finally {
-      setDownloadingKey("");
-    }
-  }
-
   async function handleExport(format) {
     setError("");
     setExporting(true);
@@ -782,10 +757,13 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                       <div className="flex justify-end gap-1.5">
                         <button
                           type="button"
-                          disabled={downloadingKey === `${profile.id}-passport`}
-                          onClick={() => handleDataSheet(profile, "passport")}
-                          title={t("profiles.passportShort")}
-                          aria-label={t("profiles.passportShort")}
+                          disabled={
+                            !profile.has_passport_document ||
+                            downloadingKey === `${profile.id}-passport`
+                          }
+                          onClick={() => downloadDocument(profile, "passport")}
+                          title={t("profiles.downloadPassport")}
+                          aria-label={t("profiles.downloadPassport")}
                           className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
                         >
                           {downloadingKey === `${profile.id}-passport` ? (
@@ -796,10 +774,13 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                         </button>
                         <button
                           type="button"
-                          disabled={downloadingKey === `${profile.id}-visa`}
-                          onClick={() => handleDataSheet(profile, "visa")}
-                          title={t("profiles.visaShort")}
-                          aria-label={t("profiles.visaShort")}
+                          disabled={
+                            !profile.has_visa_document ||
+                            downloadingKey === `${profile.id}-visa`
+                          }
+                          onClick={() => downloadDocument(profile, "visa")}
+                          title={t("profiles.downloadVisa")}
+                          aria-label={t("profiles.downloadVisa")}
                           className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
                         >
                           {downloadingKey === `${profile.id}-visa` ? (
@@ -1631,19 +1612,27 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
               </p>
               <div className="flex flex-wrap justify-end gap-2">
                 <button
-                    type="button"
-                    onClick={() => handleDataSheet(detail, "passport")}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
-                  >
-                    {t("profiles.downloadPassport")}
-                  </button>
+                  type="button"
+                  disabled={
+                    !detail.has_passport_document ||
+                    downloadingKey === `${detail.id}-passport`
+                  }
+                  onClick={() => downloadDocument(detail, "passport")}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                >
+                  {t("profiles.downloadPassport")}
+                </button>
                 <button
-                    type="button"
-                    onClick={() => handleDataSheet(detail, "visa")}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
-                  >
-                    {t("profiles.downloadVisa")}
-                  </button>
+                  type="button"
+                  disabled={
+                    !detail.has_visa_document ||
+                    downloadingKey === `${detail.id}-visa`
+                  }
+                  onClick={() => downloadDocument(detail, "visa")}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                >
+                  {t("profiles.downloadVisa")}
+                </button>
                 <button
                   type="button"
                   onClick={() => {
