@@ -33,6 +33,8 @@ import {
   CircleAlert,
   FileText,
   X,
+  Luggage,
+  LayoutGrid,
 } from "lucide-react";
 import api from "../../utils/api.js";
 import {
@@ -76,6 +78,24 @@ function catalogLabel(t, language, group, item) {
   const shared = t(key);
   if (shared && shared !== key) return shared;
   return CATALOG_LABELS[language]?.[group]?.[item.id] ?? item.name;
+}
+
+// Ikon sesuai kategori WNI: 1 Mahasiswa, 2 Pekerja, 3 Keluarga, 4 Wisatawan.
+const CATEGORY_ICONS = { 1: GraduationCap, 2: Briefcase, 3: Users, 4: Luggage };
+
+function categoryIcon(category) {
+  const id = category?.id ?? category?.category_id ?? category;
+  return CATEGORY_ICONS[Number(id)] ?? UserRound;
+}
+
+function CategoryIcon({ category, className = "h-3.5 w-3.5" }) {
+  const id = Number(category?.id ?? category?.category_id ?? category);
+  if (id === 1) return <GraduationCap className={className} aria-hidden="true" />;
+  if (id === 2) return <Briefcase className={className} aria-hidden="true" />;
+  if (id === 3) return <Users className={className} aria-hidden="true" />;
+  if (id === 4) return <Luggage className={className} aria-hidden="true" />;
+  if (category === "all") return <LayoutGrid className={className} aria-hidden="true" />;
+  return <UserRound className={className} aria-hidden="true" />;
 }
 
 const empty = {
@@ -559,7 +579,7 @@ export default function MemberPortal({ user, onLogout }) {
               .join(", ") || notFilled,
         },
         {
-          icon: GraduationCap,
+          icon: categoryIcon(profile?.category ?? profile?.category_id),
           label: t("member.category"),
           value: catalogLabel(t, language, "categories", profile?.category) || notFilled,
         },
@@ -877,19 +897,19 @@ export default function MemberPortal({ user, onLogout }) {
 
       <div className="h-1 w-full bg-gradient-to-r from-rose-600 via-rose-500 to-white" aria-hidden="true" />
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-3 sm:px-6 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-3">
             <img
               src={logo}
               alt="Logo KJRI"
-              className="h-11 w-11 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white"
+              className="h-10 w-10 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white sm:h-11 sm:w-11"
             />
-            <div>
-              <p className="text-sm font-bold text-[#0b2b62]">{t("member.portal")}</p>
-              <p className="text-xs text-slate-500">{t("member.profileAndDistribution")}</p>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-[#0b2b62]">{t("member.portal")}</p>
+              <p className="truncate text-xs text-slate-500">{t("member.profileAndDistribution")}</p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-3">
+          <div className="flex w-full items-center justify-between gap-2 border-t border-slate-100 pt-2.5 sm:w-auto sm:justify-end sm:gap-3 sm:border-0 sm:pt-0">
             <LanguageSwitcher />
             <div className="hidden min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 shadow-sm sm:flex">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0b2b62] to-[#1f63c6] text-xs font-bold text-white">
@@ -902,7 +922,7 @@ export default function MemberPortal({ user, onLogout }) {
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               {t("common.logout")}
@@ -968,7 +988,7 @@ export default function MemberPortal({ user, onLogout }) {
                     {profile?.city?.name || selectedCity?.name || t("member.cityNotSelected")}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
-                    <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                    <CategoryIcon category={profile?.category ?? profile?.category_id} />
                     {catalogLabel(t, language, "categories", profile?.category) || t("member.categoryNotSelected")}
                   </span>
                 </div>
@@ -1060,9 +1080,9 @@ export default function MemberPortal({ user, onLogout }) {
           </section>
         )}
 
-        <section className="grid items-start gap-6 lg:grid-cols-12">
+        <section className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           {/* INFORMASI SAYA (TAB) */}
-          <article className="mp-rise flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7" style={{ animationDelay: "120ms" }}>
+          <article className="mp-rise flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7" style={{ animationDelay: "120ms" }}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold">{L("Informasi saya", "My information")}</h2>
@@ -1102,7 +1122,7 @@ export default function MemberPortal({ user, onLogout }) {
               })}
             </div>
 
-            <div key={activeTab.id} role="tabpanel" className="mp-pop mt-4 grid gap-3 sm:grid-cols-2">
+            <div key={activeTab.id} role="tabpanel" className="mp-pop mt-4 grid flex-1 content-start gap-3 sm:grid-cols-2">
               {activeTab.items.map((item) => (
                 <InfoItem
                   key={item.label}
@@ -1116,7 +1136,7 @@ export default function MemberPortal({ user, onLogout }) {
             <button
               type="button"
               onClick={() => openEdit(activeTab.id === "residence" ? "passport" : activeTab.id)}
-              className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#14408d] hover:underline"
+              className="mt-5 inline-flex items-center gap-1.5 self-start pt-1 text-sm font-semibold text-[#14408d] hover:underline"
             >
               <Pencil className="h-4 w-4" aria-hidden="true" />
               {L("Ubah data di bagian ini", "Edit this section")}
@@ -1124,7 +1144,7 @@ export default function MemberPortal({ user, onLogout }) {
           </article>
 
           {/* VISA & DOKUMEN */}
-          <article className="mp-rise flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5" style={{ animationDelay: "180ms" }}>
+          <article className="mp-rise flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5" style={{ animationDelay: "180ms" }}>
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-lg font-bold">{t("member.visaValidityTitle")}</h2>
               <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${statusToneClass}`}>
@@ -1267,12 +1287,13 @@ export default function MemberPortal({ user, onLogout }) {
                     setSelectedCategoryId(String(category.id));
                     setSelectedCityId("");
                   }}
-                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                     active
                       ? "border-[#0b2b62] bg-[#0b2b62] text-white shadow-sm"
                       : "border-slate-200 bg-white text-slate-600 hover:border-[#0b2b62] hover:text-[#0b2b62]"
                   }`}
                 >
+                  <CategoryIcon category={category.id ? category : "all"} />
                   {category.id ? catalogLabel(t, language, "categories", category) : category.name}
                 </button>
               );
@@ -1280,7 +1301,7 @@ export default function MemberPortal({ user, onLogout }) {
           </div>
 
           <FeedbackBanner variant="error" message={mapLoadError} className="mt-4" />
-          <div className="mt-4 grid gap-5 lg:grid-cols-12">
+          <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="relative self-start overflow-hidden rounded-2xl ring-1 ring-slate-200 lg:col-span-8">
               <div className="h-[460px]">
                 {mapLoading ? (
