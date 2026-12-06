@@ -33,6 +33,7 @@ export default function CityDistributionMap({
   heightClassName = "h-72 sm:h-[340px]",
 }) {
   const { t } = useLanguage();
+  // peta ini cuma menggambar kota yang punya warga, bukan titik rumah pribadi.
   const citiesWithResidents = cities.filter(
     (city) =>
       Number(city.wni_count) > 0 &&
@@ -42,6 +43,7 @@ export default function CityDistributionMap({
 
   return (
     <div className={`${heightClassName} overflow-hidden rounded-xl`}>
+      {/* leaflet menampilkan tile openstreetmap dan pin jumlah warga per kota. */}
       <MapContainer
         center={[35.8617, 104.1954]}
         zoom={4}

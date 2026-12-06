@@ -115,6 +115,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
   const modalScrollRef = useRef(null);
   const todayDate = getLocalTodayDate();
 
+  // daftar dan filter profil diambil dari api sesuai pilihan admin.
   const profilesQuery = useQuery({
     queryKey: ["admin", "profiles", appliedFilters, page],
     queryFn: async () => {
@@ -224,6 +225,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
     ]);
   }
 
+  // sesudah simpan, data tabel disegarkan biar perubahan langsung kelihatan.
   const saveProfileMutation = useMutation({
     mutationFn: async ({ body, profileId }) => {
       if (profileId) return api.post(`/admin/profiles/${profileId}`, body);
@@ -333,6 +335,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
     setFormError("");
     setFieldErrors({});
 
+    // cek form dulu sebelum mengirim data dan dokumen ke server.
     const check = validateProfileForm(form, {
       mode: editing ? "adminEdit" : "adminCreate",
       documents: selectedDocuments,
@@ -512,7 +515,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
     setDownloadingKey(`${profile.id}-${documentType}`);
     const toastId = toast.loading(t("feedback.preparingFile"));
     try {
-      // Ambil detail supaya NIK dan data lainnya lengkap
+      // ambil detail lengkap sebelum form edit dibuka.
       const response = await api.get(`/admin/profiles/${profile.id}`);
       await downloadDataSheet(response.data.data, documentType);
       toast.update(toastId, {

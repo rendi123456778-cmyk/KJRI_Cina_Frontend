@@ -11,6 +11,7 @@ import { WniDataProvider } from './context/WniDataContext.jsx'
 import ToastContainer from './components/common/ToastContainer.jsx'
 import { queryClient } from './utils/queryClient.js'
 
+// pasang provider global dulu supaya halaman bisa pakai sesi, bahasa, cache, dan notifikasi.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

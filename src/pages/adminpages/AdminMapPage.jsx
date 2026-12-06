@@ -30,6 +30,7 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
       : "";
   const cityId = selectedCityId || defaultCityId;
 
+  // pin alamat hanya diminta dari endpoint admin untuk kota terpilih.
   const pinsQuery = useQuery({
     queryKey: ["admin", "city-pins", cityId],
     enabled: Boolean(cityId),
@@ -61,6 +62,7 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
   }
 
   async function openProfile(pin) {
+    // pin cuma bawa id, detailnya baru diminta saat admin memilihnya.
     setError("");
     setLoadingProfile(true);
     try {

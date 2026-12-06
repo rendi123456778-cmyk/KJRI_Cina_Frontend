@@ -21,6 +21,7 @@ function MapViewport({ city }) {
 }
 
 export default function HomePinMap({ city, pins = [], onSelectPin, pinLabel = "WNI home pin", className = "" }) {
+  // peta ini dipakai panel admin untuk melihat pin rumah.
   const center = [Number(city?.center_lat), Number(city?.center_lng)];
   const mapCenter = center.every(Number.isFinite) ? center : [35.8617, 104.1954];
 
@@ -33,6 +34,7 @@ export default function HomePinMap({ city, pins = [], onSelectPin, pinLabel = "W
       className={`h-full min-h-[420px] w-full ${className}`}
     >
       <MapViewport city={city} />
+      {/* leaflet mengambil gambar jalan dari tile openstreetmap. */}
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

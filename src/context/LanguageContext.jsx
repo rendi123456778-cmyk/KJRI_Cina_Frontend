@@ -13,6 +13,7 @@ export function LanguageProvider({ children }) {
     localStorage.getItem("kjri-language") === "en" ? "en" : "id",
   );
 
+  // ingat bahasa pilihan dan beri tahu browser bahasa halaman yang aktif.
   useEffect(() => {
     localStorage.setItem("kjri-language", language);
     document.documentElement.lang = language;
@@ -22,6 +23,7 @@ export function LanguageProvider({ children }) {
     () => ({
       language,
       setLanguage,
+      // cari teks sesuai bahasa, lalu ganti bagian dinamis seperti nama atau jumlah.
       t: (key, variables = {}) => {
         const template =
           findTranslation(dictionaries[language], key) ??

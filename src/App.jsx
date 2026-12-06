@@ -18,6 +18,7 @@ export default function App() {
   const [page, setPage] = useState("Ringkasan");
   const [profileAction, setProfileAction] = useState(null);
 
+  // judul dan deskripsi ikut layar aktif, sementara halaman dalam disembunyikan dari mesin pencari.
   usePageMetadata({
     enabled: Boolean(user),
     title: user?.role === "admin"
@@ -49,6 +50,7 @@ export default function App() {
         {t("auth.checkSession")}
       </main>
     );
+  // pisahkan jalur admin dan wni setelah identitas akun selesai dicek.
   if (!user) return <AuthPage />;
   if (user.role !== "admin")
     return <MemberPortal user={user} onLogout={handleLogout} />;

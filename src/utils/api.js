@@ -1,13 +1,14 @@
 ﻿import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api",
+  baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api",
   headers: {
     Accept: "application/json",
   },
 });
 
 api.interceptors.request.use((config) => {
+  // tempel token sesi otomatis untuk endpoint yang butuh login.
   const token = sessionStorage.getItem("token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -20,6 +21,7 @@ api.interceptors.response.use(
     const url = error.config?.url || "";
     const isAuthEndpoint = url.endsWith("/login") || url.endsWith("/register");
 
+    // kalau sesi habis atau akses ditolak, kasih tahu auth context.
     if (status === 401 && !isAuthEndpoint) {
       sessionStorage.removeItem("token");
       sessionStorage.removeItem("user");

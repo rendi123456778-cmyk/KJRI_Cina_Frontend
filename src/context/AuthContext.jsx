@@ -28,6 +28,7 @@ export function AuthProvider({ children }) {
   );
   const [authNoticeKey, setAuthNoticeKey] = useState("");
 
+  // simpan token lalu minta ulang user dari api supaya role datang dari server.
   const establishSession = useCallback(async (token) => {
     if (!token) throw new Error("Respons autentikasi tidak menyertakan token.");
     sessionStorage.setItem("token", token);
@@ -49,6 +50,7 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  // tangani token kedaluwarsa dan akses yang ditolak dari satu tempat.
   useEffect(() => {
     const handleUnauthorized = () => {
       clearSession();
@@ -97,6 +99,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // login, daftar, dan logout mengatur sesi sekaligus membersihkan cache lama.
   const login = useCallback(
     async (credentials) => {
       try {
@@ -131,7 +134,7 @@ export function AuthProvider({ children }) {
     try {
       if (sessionStorage.getItem("token")) await api.post("/logout");
     } catch {
-      // Tutup sesi lokal meskipun server sedang tidak dapat dijangkau.
+      // tutup sesi di browser meski server sedang gak bisa dijangkau.
     } finally {
       clearSession();
       queryClient.clear();

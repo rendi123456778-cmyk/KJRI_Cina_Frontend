@@ -152,6 +152,7 @@ export default function MemberPortal({ user, onLogout }) {
   const formTopRef = useRef(null);
   const todayDate = getLocalTodayDate();
 
+  // ambil profil milik akun yang sedang masuk lewat endpoint pribadi.
   const profileQuery = useQuery({
     queryKey: ["member", "profile"],
     queryFn: async () => {
@@ -324,6 +325,7 @@ export default function MemberPortal({ user, onLogout }) {
       ? categoryCitiesQuery.isPending
       : citiesLoading;
 
+  // simpan perubahan lalu segarkan data profil yang tampil.
   const saveMutation = useMutation({
     mutationFn: async () => {
       const body = buildProfileFormData(form, Object.keys(empty), {
@@ -412,6 +414,7 @@ export default function MemberPortal({ user, onLogout }) {
     setMessage("");
     setActionError("");
 
+    // validasi di layar bantu cegah kiriman yang jelas belum lengkap.
     const check = validateProfileForm(form, {
       mode: "memberUpdate",
       documents: files,

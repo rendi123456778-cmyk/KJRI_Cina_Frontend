@@ -6,12 +6,14 @@ import { WniDataContext } from "./WniDataContextValue.js";
 import { WNI_CITIES_QUERY_KEY } from "./WniDataQuery.js";
 
 async function fetchWniCities() {
+  // ringkasan kota dipakai beberapa layar dan isinya cuma jumlah agregat.
   const response = await api.get("/map/cities");
   return response.data.data ?? [];
 }
 
 export function WniDataProvider({ children }) {
   const { user } = useAuth();
+  // react query menyimpan ringkasan kota supaya layar gak minta ulang terus.
   const citiesQuery = useQuery({
     queryKey: WNI_CITIES_QUERY_KEY,
     queryFn: fetchWniCities,

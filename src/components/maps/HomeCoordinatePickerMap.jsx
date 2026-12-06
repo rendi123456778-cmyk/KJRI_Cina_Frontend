@@ -14,6 +14,7 @@ function CityViewport({ city }) {
 }
 
 function ChooseLocation({ onChoose }) {
+  // klik peta diterjemahkan jadi latitude dan longitude untuk form.
   useMapEvents({ click(event) { onChoose?.(event.latlng); } });
   return null;
 }
@@ -25,6 +26,7 @@ export default function HomeCoordinatePickerMap({ city, coordinates, onChoose, c
   const cityCenter = [Number(city?.center_lat), Number(city?.center_lng)];
   const center = hasSelected ? selected : cityCenter.every(Number.isFinite) ? cityCenter : [35.8617, 104.1954];
 
+  // mulai dari titik tersimpan atau tengah kota, lalu gambar pin pilihan.
   return <MapContainer center={center} zoom={11} scrollWheelZoom className={`h-full min-h-[240px] w-full ${className}`}>
     <CityViewport city={city} />
     <ChooseLocation onChoose={onChoose} />

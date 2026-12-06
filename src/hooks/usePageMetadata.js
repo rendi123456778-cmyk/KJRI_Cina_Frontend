@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 function setMetaContent(name, content) {
+  // buat tag meta kalau belum ada, lalu perbarui nilainya untuk layar aktif.
   let meta = document.head.querySelector(`meta[name="${name}"]`);
   if (!meta) {
     meta = document.createElement("meta");
@@ -16,6 +17,7 @@ export function usePageMetadata({
   description,
   robots = "index, follow",
 }) {
+  // ubah metadata saat judul atau bahasa layar berubah.
   useEffect(() => {
     if (!enabled) return;
 

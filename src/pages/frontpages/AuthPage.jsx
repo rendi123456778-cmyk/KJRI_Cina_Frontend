@@ -160,6 +160,7 @@ export default function AuthPage() {
     clearAuthNotice?.();
 
     if (mode === "register") {
+      // cek isian di browser dulu biar pengguna langsung tahu yang kurang.
       const check = validateProfileForm(form, {
         mode: "register",
         documents,
@@ -179,6 +180,7 @@ export default function AuthPage() {
     setLoading(true);
     try {
       if (mode === "register") {
+        // formdata bisa bawa isian teks dan berkas dalam satu kiriman.
         const payload = buildProfileFormData(form, Object.keys(initialForm), {
           documents,
         });

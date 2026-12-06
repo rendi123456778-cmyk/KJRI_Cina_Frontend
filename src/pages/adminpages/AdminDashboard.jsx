@@ -34,11 +34,13 @@ export default function AdminDashboard({ onNavigate }) {
   const [distributionView, setDistributionView] = useState("map");
   const [monitoringView, setMonitoringView] = useState("visa");
 
+  // angka ringkasan dashboard datang dari api admin.
   const summaryQuery = useQuery({
     queryKey: ["admin", "dashboard", "summary"],
     queryFn: async () =>
       (await api.get("/admin/dashboard/summary")).data.data ?? emptySummary,
   });
+  // daftar visa kritis dipisah supaya bisa dimuat dan ditampilkan sendiri.
   const visaQuery = useQuery({
     queryKey: ["admin", "visa-expiring", "expiring", 1],
     queryFn: async () => {
