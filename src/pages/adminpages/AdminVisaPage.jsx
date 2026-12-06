@@ -3,10 +3,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   CalendarClock,
-  Download,
   Eye,
   FileWarning,
-  Loader2,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -14,10 +12,7 @@ import {
 } from "lucide-react";
 import api from "../../utils/api";
 import { cities, getVisaStatus, visaTypes } from "../../utils/catalog.js";
-import {
-  extractBlobErrorMessage,
-  getRequestErrorSummary,
-} from "../../utils/errorMessages.js";
+import { getRequestErrorSummary } from "../../utils/errorMessages.js";
 import FeedbackBanner from "../../components/common/FeedbackBanner.jsx";
 import { useLanguage } from "../../context/useLanguage.js";
 import { useToast } from "../../context/toastStore.js";
@@ -32,8 +27,6 @@ export default function AdminVisaPage({ onOpenProfile }) {
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState(emptyFilters);
   const [appliedFilters, setAppliedFilters] = useState(emptyFilters);
-  const [actionError, setActionError] = useState("");
-  const [exporting, setExporting] = useState(false);
 
   const summaryQuery = useQuery({
     queryKey: ["admin", "dashboard", "summary"],
@@ -59,11 +52,9 @@ export default function AdminVisaPage({ onOpenProfile }) {
   const rows = visaQuery.data?.data ?? [];
   const pagination = visaQuery.data ?? null;
   const loading = visaQuery.isLoading || visaQuery.isFetching;
-  const error =
-    actionError ||
-    (visaQuery.error
-      ? getRequestErrorSummary(visaQuery.error, t, "visaPage.loadError")
-      : "");
+  const error = visaQuery.error
+    ? getRequestErrorSummary(visaQuery.error, t, "visaPage.loadError")
+    : "";
 
   const hasActiveFilters =
     status !== "all" ||
@@ -75,44 +66,7 @@ export default function AdminVisaPage({ onOpenProfile }) {
     setFilters(emptyFilters);
     setAppliedFilters(emptyFilters);
     setPage(1);
-    setActionError("");
     toast.info(t("feedback.filtersReset"));
-  }
-
-  async function exportCsv() {
-    setActionError("");
-    setExporting(true);
-    const toastId = toast.loading(t("feedback.preparingFile"));
-    try {
-      const params = Object.fromEntries(
-        Object.entries(appliedFilters).filter(([, value]) => value !== ""),
-      );
-      if (status !== "all") params.visa_status = status;
-      const response = await api.get("/admin/profiles/export", {
-        params,
-        responseType: "blob",
-      });
-      const url = URL.createObjectURL(response.data);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `wni-visa-${status}.csv`;
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast.update(toastId, {
-        type: "success",
-        message: t("feedback.exportSuccess"),
-      });
-    } catch (requestError) {
-      const message = await extractBlobErrorMessage(
-        requestError,
-        t,
-        "visaPage.exportError",
-      );
-      setActionError(message);
-      toast.update(toastId, { type: "error", message });
-    } finally {
-      setExporting(false);
-    }
   }
 
   function displayDate(value) {
@@ -160,28 +114,9 @@ export default function AdminVisaPage({ onOpenProfile }) {
             {t("visaPage.subtitle")}
           </p>
         </div>
-        <button
-          type="button"
-          disabled={exporting}
-          onClick={exportCsv}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-        >
-          {exporting ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Download className="h-4 w-4" aria-hidden="true" />
-          )}
-          <span>
-            {exporting ? t("feedback.preparingFile") : t("visaPage.export")}
-          </span>
-        </button>
       </header>
 
-      <FeedbackBanner
-        variant="error"
-        message={error}
-        onDismiss={() => setActionError("")}
-      />
+      <FeedbackBanner variant="error" message={error} />
 
       <section
         className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3"
