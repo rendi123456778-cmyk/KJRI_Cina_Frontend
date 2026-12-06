@@ -139,7 +139,12 @@ export default function AuthPage() {
   }
 
   function change(event) {
-    const { name, value } = event.target;
+    const { name } = event.target;
+    // NIK hanya boleh angka, maksimal 16 digit
+    const value =
+      name === "nik"
+        ? event.target.value.replace(/\D/g, "").slice(0, 16)
+        : event.target.value;
     setForm((current) => ({
       ...current,
       [name]: value,
@@ -167,6 +172,30 @@ export default function AuthPage() {
         agreed,
         t,
       });
+      // Semua kolom wajib diisi (tambahan di luar profileValidation.js bersama)
+      [
+        ["birth_place", "profiles.birthPlace"],
+        ["birth_date", "profiles.birthDate"],
+        ["institution", "profiles.institution"],
+        ["passport_issue_date", "profiles.passportIssueDate"],
+        ["passport_expiry_date", "profiles.passportExpiryDate"],
+        ["city_id", "auth.city"],
+        ["category_id", "auth.category"],
+      ].forEach(([name, labelKey]) => {
+        if (!String(form[name] ?? "").trim() && !check.fieldErrors[name]) {
+          check.fieldErrors[name] = t("validation.required", { field: t(labelKey) });
+          check.hasErrors = true;
+        }
+      });
+      // NIK wajib diisi dan harus tepat 16 digit angka
+      const nikValue = String(form.nik || "").trim();
+      if (!nikValue) {
+        check.fieldErrors.nik = t("validation.required", { field: t("profiles.nik") });
+        check.hasErrors = true;
+      } else if (!/^[0-9]{16}$/.test(nikValue)) {
+        check.fieldErrors.nik = t("validation.nikDigits");
+        check.hasErrors = true;
+      }
       if (check.hasErrors) {
         setFieldErrors(check.fieldErrors);
         const summary = t("feedback.formValidationError");
@@ -236,6 +265,8 @@ export default function AuthPage() {
             required={options.required}
             minLength={options.minLength}
             maxLength={options.maxLength}
+            inputMode={options.inputMode}
+            pattern={options.pattern}
             placeholder={options.placeholder}
             aria-invalid={fieldError ? "true" : undefined}
             autoComplete={options.autoComplete || "off"}
@@ -262,7 +293,7 @@ export default function AuthPage() {
           required={required}
           aria-invalid={fieldErrors[name] ? "true" : undefined}
         >
-          <option value="">{placeholder}</option>
+          <option value="" disabled hidden>{placeholder}</option>
           {options.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -298,20 +329,25 @@ export default function AuthPage() {
         </a>
         <nav className="flex items-center gap-2 sm:gap-4">
           <LanguageSwitcher />
-          <button
-            type="button"
-            onClick={() => switchMode("login")}
-            className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:text-[#0b2b62]"
-          >
-            {t("auth.loginButton")}
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode("register")}
-            className="rounded-lg bg-[#0b2b62] px-4 py-2 text-xs font-semibold text-white hover:bg-[#081f47]"
-          >
-            {t("auth.registerTitle")}
-          </button>
+          {/* Tombol yang sedang aktif disembunyikan supaya tidak dobel */}
+          {mode !== "login" && (
+            <button
+              type="button"
+              onClick={() => switchMode("login")}
+              className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:text-[#0b2b62]"
+            >
+              {t("auth.loginButton")}
+            </button>
+          )}
+          {mode !== "register" && (
+            <button
+              type="button"
+              onClick={() => switchMode("register")}
+              className="rounded-lg bg-[#0b2b62] px-4 py-2 text-xs font-semibold text-white hover:bg-[#081f47]"
+            >
+              {t("auth.registerTitle")}
+            </button>
+          )}
         </nav>
       </header>
 
@@ -488,14 +524,20 @@ export default function AuthPage() {
                         placeholder: "C9182371",
                       })}
                       {field(t("profiles.nik"), "nik", {
-                        placeholder: t("auth.nikHint"),
+                        placeholder: language === "id" ? "Wajib 16 digit angka" : "Required, 16 digits",
                         maxLength: 16,
+                        minLength: 16,
+                        required: true,
+                        inputMode: "numeric",
+                        pattern: "[0-9]{16}",
                       })}
                       {field(t("profiles.birthPlace"), "birth_place", {
+                        required: true,
                         placeholder: t("auth.birthPlaceHint"),
                       })}
                       {field(t("profiles.birthDate"), "birth_date", {
                         type: "date",
+                        required: true,
                         max: todayDate,
                       })}
                       {field(t("profiles.gender"), "gender", {
@@ -513,7 +555,7 @@ export default function AuthPage() {
                             required
                             aria-invalid={fieldErrors.gender ? "true" : undefined}
                           >
-                            <option value="">{t("auth.selectGender")}</option>
+                            <option value="" disabled hidden>{t("auth.selectGender")}</option>
                             <option value="Laki-laki">{t("auth.male")}</option>
                             <option value="Perempuan">{t("auth.female")}</option>
                           </select>
@@ -542,6 +584,7 @@ export default function AuthPage() {
                         placeholder: t("auth.occupationPlaceholder"),
                       })}
                       {field(t("profiles.institution"), "institution", {
+                        required: true,
                         placeholder: t("auth.institutionHint"),
                         className: "sm:col-span-2",
                       })}
@@ -558,12 +601,12 @@ export default function AuthPage() {
                       {field(
                         t("profiles.passportIssueDate"),
                         "passport_issue_date",
-                        { type: "date" },
+                        { type: "date", required: true, max: todayDate },
                       )}
                       {field(
                         t("profiles.passportExpiryDate"),
                         "passport_expiry_date",
-                        { type: "date" },
+                        { type: "date", required: true },
                       )}
                       {selectField(
                         t("auth.visaType"),
