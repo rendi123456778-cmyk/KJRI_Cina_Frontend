@@ -171,6 +171,21 @@ export default function AuthPage() {
         agreed,
         t,
       });
+      // Semua kolom wajib diisi (tambahan di luar profileValidation.js bersama)
+      [
+        ["birth_place", "profiles.birthPlace"],
+        ["birth_date", "profiles.birthDate"],
+        ["institution", "profiles.institution"],
+        ["passport_issue_date", "profiles.passportIssueDate"],
+        ["passport_expiry_date", "profiles.passportExpiryDate"],
+        ["city_id", "auth.city"],
+        ["category_id", "auth.category"],
+      ].forEach(([name, labelKey]) => {
+        if (!String(form[name] ?? "").trim() && !check.fieldErrors[name]) {
+          check.fieldErrors[name] = t("validation.required", { field: t(labelKey) });
+          check.hasErrors = true;
+        }
+      });
       // NIK wajib diisi dan harus tepat 16 digit angka
       const nikValue = String(form.nik || "").trim();
       if (!nikValue) {
@@ -515,10 +530,12 @@ export default function AuthPage() {
                         pattern: "[0-9]{16}",
                       })}
                       {field(t("profiles.birthPlace"), "birth_place", {
+                        required: true,
                         placeholder: t("auth.birthPlaceHint"),
                       })}
                       {field(t("profiles.birthDate"), "birth_date", {
                         type: "date",
+                        required: true,
                         max: todayDate,
                       })}
                       {field(t("profiles.gender"), "gender", {
@@ -536,7 +553,7 @@ export default function AuthPage() {
                             required
                             aria-invalid={fieldErrors.gender ? "true" : undefined}
                           >
-                            <option value="">{t("auth.selectGender")}</option>
+                            <option value="" disabled hidden>{t("auth.selectGender")}</option>
                             <option value="Laki-laki">{t("auth.male")}</option>
                             <option value="Perempuan">{t("auth.female")}</option>
                           </select>
@@ -565,6 +582,7 @@ export default function AuthPage() {
                         placeholder: t("auth.occupationPlaceholder"),
                       })}
                       {field(t("profiles.institution"), "institution", {
+                        required: true,
                         placeholder: t("auth.institutionHint"),
                         className: "sm:col-span-2",
                       })}
@@ -581,12 +599,12 @@ export default function AuthPage() {
                       {field(
                         t("profiles.passportIssueDate"),
                         "passport_issue_date",
-                        { type: "date" },
+                        { type: "date", required: true, max: todayDate },
                       )}
                       {field(
                         t("profiles.passportExpiryDate"),
                         "passport_expiry_date",
-                        { type: "date" },
+                        { type: "date", required: true },
                       )}
                       {selectField(
                         t("auth.visaType"),
