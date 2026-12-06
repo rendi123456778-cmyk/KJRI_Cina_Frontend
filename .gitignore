@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+*.zip
+src - Copy/
+src_backup*/
+vite.config.backup.txt
