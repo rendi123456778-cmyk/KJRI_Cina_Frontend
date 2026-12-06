@@ -33,6 +33,8 @@ import {
   CircleAlert,
   FileText,
   X,
+  Luggage,
+  LayoutGrid,
 } from "lucide-react";
 import api from "../../utils/api.js";
 import {
@@ -76,6 +78,24 @@ function catalogLabel(t, language, group, item) {
   const shared = t(key);
   if (shared && shared !== key) return shared;
   return CATALOG_LABELS[language]?.[group]?.[item.id] ?? item.name;
+}
+
+// Ikon sesuai kategori WNI: 1 Mahasiswa, 2 Pekerja, 3 Keluarga, 4 Wisatawan.
+const CATEGORY_ICONS = { 1: GraduationCap, 2: Briefcase, 3: Users, 4: Luggage };
+
+function categoryIcon(category) {
+  const id = category?.id ?? category?.category_id ?? category;
+  return CATEGORY_ICONS[Number(id)] ?? UserRound;
+}
+
+function CategoryIcon({ category, className = "h-3.5 w-3.5" }) {
+  const id = Number(category?.id ?? category?.category_id ?? category);
+  if (id === 1) return <GraduationCap className={className} aria-hidden="true" />;
+  if (id === 2) return <Briefcase className={className} aria-hidden="true" />;
+  if (id === 3) return <Users className={className} aria-hidden="true" />;
+  if (id === 4) return <Luggage className={className} aria-hidden="true" />;
+  if (category === "all") return <LayoutGrid className={className} aria-hidden="true" />;
+  return <UserRound className={className} aria-hidden="true" />;
 }
 
 const empty = {
@@ -558,7 +578,7 @@ export default function MemberPortal({ user, onLogout }) {
               .join(", ") || notFilled,
         },
         {
-          icon: GraduationCap,
+          icon: categoryIcon(profile?.category ?? profile?.category_id),
           label: t("member.category"),
           value: catalogLabel(t, language, "categories", profile?.category) || notFilled,
         },
@@ -965,7 +985,7 @@ export default function MemberPortal({ user, onLogout }) {
                     {profile?.city?.name || selectedCity?.name || t("member.cityNotSelected")}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
-                    <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                    <CategoryIcon category={profile?.category ?? profile?.category_id} />
                     {catalogLabel(t, language, "categories", profile?.category) || t("member.categoryNotSelected")}
                   </span>
                 </div>
@@ -1057,9 +1077,9 @@ export default function MemberPortal({ user, onLogout }) {
           </section>
         )}
 
-        <section className="grid items-start gap-6 lg:grid-cols-12">
+        <section className="grid items-stretch gap-6 lg:grid-cols-12">
           {/* INFORMASI SAYA (TAB) */}
-          <article className="mp-rise flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7" style={{ animationDelay: "120ms" }}>
+          <article className="mp-rise flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7" style={{ animationDelay: "120ms" }}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold">{L("Informasi saya", "My information")}</h2>
@@ -1099,7 +1119,7 @@ export default function MemberPortal({ user, onLogout }) {
               })}
             </div>
 
-            <div key={activeTab.id} role="tabpanel" className="mp-pop mt-4 grid gap-3 sm:grid-cols-2">
+            <div key={activeTab.id} role="tabpanel" className="mp-pop mt-4 grid flex-1 content-start gap-3 sm:grid-cols-2">
               {activeTab.items.map((item) => (
                 <InfoItem
                   key={item.label}
@@ -1113,7 +1133,7 @@ export default function MemberPortal({ user, onLogout }) {
             <button
               type="button"
               onClick={() => openEdit(activeTab.id === "residence" ? "passport" : activeTab.id)}
-              className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#14408d] hover:underline"
+              className="mt-5 inline-flex items-center gap-1.5 self-start pt-1 text-sm font-semibold text-[#14408d] hover:underline"
             >
               <Pencil className="h-4 w-4" aria-hidden="true" />
               {L("Ubah data di bagian ini", "Edit this section")}
@@ -1121,7 +1141,7 @@ export default function MemberPortal({ user, onLogout }) {
           </article>
 
           {/* VISA & DOKUMEN */}
-          <article className="mp-rise flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5" style={{ animationDelay: "180ms" }}>
+          <article className="mp-rise flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5" style={{ animationDelay: "180ms" }}>
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-lg font-bold">{t("member.visaValidityTitle")}</h2>
               <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${statusToneClass}`}>
@@ -1264,12 +1284,13 @@ export default function MemberPortal({ user, onLogout }) {
                     setSelectedCategoryId(String(category.id));
                     setSelectedCityId("");
                   }}
-                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                     active
                       ? "border-[#0b2b62] bg-[#0b2b62] text-white shadow-sm"
                       : "border-slate-200 bg-white text-slate-600 hover:border-[#0b2b62] hover:text-[#0b2b62]"
                   }`}
                 >
+                  <CategoryIcon category={category.id ? category : "all"} />
                   {category.id ? catalogLabel(t, language, "categories", category) : category.name}
                 </button>
               );
