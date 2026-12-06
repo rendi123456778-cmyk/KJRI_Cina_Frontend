@@ -1,5 +1,4 @@
 import { formatName } from "./formatName.js";
-import { maskNumber } from "./dataSheet.js";
 
 const date = (value) =>
   value
@@ -10,8 +9,8 @@ const date = (value) =>
 
 const COLUMNS = [
   ["Nama", (p) => formatName(p.user?.name)],
-  ["NIK", (p) => (p.nik ? maskNumber(p.nik) : "-")],
-  ["No. Paspor", (p) => (p.passport_number ? maskNumber(p.passport_number, 2, 2) : "-")],
+  ["NIK", (p) => p.nik || "-"],
+  ["No. Paspor", (p) => p.passport_number || "-"],
   ["Email", (p) => p.user?.email],
   ["Jenis Kelamin", (p) => p.gender],
   ["Kota", (p) => p.city?.name],
@@ -21,11 +20,17 @@ const COLUMNS = [
 ];
 
 const toRows = (profiles) =>
-  profiles.map((p, i) => [String(i + 1), ...COLUMNS.map(([, get]) => String(get(p) || "-"))]);
+  profiles.map((p, i) => [
+    String(i + 1),
+    ...COLUMNS.map(([, get]) => String(get(p) || "-")),
+  ]);
 const headers = ["No", ...COLUMNS.map(([title]) => title)];
 
 const escapeHtml = (text) =>
-  text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  text.replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+  );
 
 export function buildHtml(profiles) {
   const row = (cells, tag) =>
@@ -40,7 +45,9 @@ th{background:#0b2b62;color:#fff}tr:nth-child(even) td{background:#f1f5f9}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style></head><body><h2>Data Master WNI - KJRI China</h2>
 <p>Total: ${profiles.length} profil | Dicetak: ${date(new Date().toLocaleDateString("sv-SE"))}</p>
-<table><thead>${row(headers, "th")}</thead><tbody>${toRows(profiles).map((r) => row(r, "td")).join("")}</tbody></table>
+<table><thead>${row(headers, "th")}</thead><tbody>${toRows(profiles)
+    .map((r) => row(r, "td"))
+    .join("")}</tbody></table>
 </body></html>`;
 }
 
@@ -66,8 +73,11 @@ function printPdf(html) {
 }
 
 function toCsv(profiles) {
-  const cell = (v) => `"${(/^[=+\-@]./.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
-  return [headers, ...toRows(profiles)].map((r) => r.map(cell).join(";")).join("\r\n");
+  const cell = (v) =>
+    `"${(/^[=+\-@]./.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+  return [headers, ...toRows(profiles)]
+    .map((r) => r.map(cell).join(";"))
+    .join("\r\n");
 }
 
 // Ambil semua halaman sesuai filter, lalu lengkapi NIK dari detail bila perlu
@@ -76,7 +86,9 @@ export async function fetchAllProfiles(api, params) {
   let page = 1;
   let last = 1;
   do {
-    const { data } = await api.get("/admin/profiles", { params: { ...params, page } });
+    const { data } = await api.get("/admin/profiles", {
+      params: { ...params, page },
+    });
     list.push(...(data.data?.data ?? []));
     last = data.data?.last_page ?? 1;
     page += 1;
@@ -96,6 +108,7 @@ export async function fetchAllProfiles(api, params) {
 
 export function exportProfiles(profiles, format) {
   if (format === "pdf") printPdf(buildHtml(profiles));
-  else if (format === "excel") save(buildHtml(profiles), "data-wni.xls", "application/vnd.ms-excel");
+  else if (format === "excel")
+    save(buildHtml(profiles), "data-wni.xls", "application/vnd.ms-excel");
   else save(toCsv(profiles), "data-wni.csv", "text/csv;charset=utf-8");
 }
