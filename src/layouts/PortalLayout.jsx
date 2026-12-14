@@ -22,7 +22,7 @@ export default function PortalLayout({
     .toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#f5f7fb] text-slate-900">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#f5f7fb] text-slate-900">
       <AdminSidebar
         open={mobileOpen}
         active={active}
@@ -38,7 +38,7 @@ export default function PortalLayout({
         />
       )}
 
-      <div className="min-h-screen md:pl-64">
+      <div className="min-h-screen min-w-0 md:pl-64">
         <header className="sticky top-0 z-20 flex min-h-[72px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
@@ -78,8 +78,8 @@ export default function PortalLayout({
             </button>
           </div>
         </header>
-        <main className="min-w-0 p-4 sm:p-6 lg:p-8">
-          <div key={active} className="page-animate">
+        <main className="min-w-0 w-full p-3 sm:p-6 lg:p-8">
+          <div key={active} className="page-animate min-w-0 w-full">
             {children}
           </div>
         </main>

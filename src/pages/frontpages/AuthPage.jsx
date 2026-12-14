@@ -30,6 +30,8 @@ import {
   LockKeyhole,
   MapPin,
   UserRound,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 const initialForm = {
@@ -99,24 +101,33 @@ export default function AuthPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const formTopRef = useRef(null);
   const todayDate = getLocalTodayDate();
+  const [showPassword, setShowPassword] = useState(false);
 
   usePageMetadata({
-    title: mode === "home"
-      ? language === "id" ? "Sistem Pendataan WNI di China | KJRI China" : "Indonesian Citizen Registry in China | KJRI China"
-      : mode === "login"
-      ? language === "id" ? "Masuk | KJRI China" : "Login | KJRI China"
-      : language === "id" ? "Pendaftaran WNI | KJRI China" : "WNI Registration | KJRI China",
-    description: mode === "home"
-      ? language === "id"
-        ? "Portal pendataan WNI di China: daftar profil, kelola dokumen paspor dan visa, serta pantau masa berlaku visa."
-        : "Registry for Indonesian citizens in China: register, manage passport and visa documents, and track visa validity."
-      : mode === "login"
-      ? language === "id"
-        ? "Masuk ke portal pendataan WNI KJRI China."
-        : "Login to the KJRI China Indonesian citizen registration portal."
-      : language === "id"
-        ? "Daftarkan akun dan data WNI pada portal KJRI China."
-        : "Register your account and Indonesian citizen profile with KJRI China.",
+    title:
+      mode === "home"
+        ? language === "id"
+          ? "Sistem Pendataan WNI di China | KJRI China"
+          : "Indonesian Citizen Registry in China | KJRI China"
+        : mode === "login"
+          ? language === "id"
+            ? "Masuk | KJRI China"
+            : "Login | KJRI China"
+          : language === "id"
+            ? "Pendaftaran WNI | KJRI China"
+            : "WNI Registration | KJRI China",
+    description:
+      mode === "home"
+        ? language === "id"
+          ? "Portal pendataan WNI di China: daftar profil, kelola dokumen paspor dan visa, serta pantau masa berlaku visa."
+          : "Registry for Indonesian citizens in China: register, manage passport and visa documents, and track visa validity."
+        : mode === "login"
+          ? language === "id"
+            ? "Masuk ke portal pendataan WNI KJRI China."
+            : "Login to the KJRI China Indonesian citizen registration portal."
+          : language === "id"
+            ? "Daftarkan akun dan data WNI pada portal KJRI China."
+            : "Register your account and Indonesian citizen profile with KJRI China.",
     robots: "index, follow",
   });
   const cityOptions = useMemo(
@@ -183,14 +194,18 @@ export default function AuthPage() {
         ["category_id", "auth.category"],
       ].forEach(([name, labelKey]) => {
         if (!String(form[name] ?? "").trim() && !check.fieldErrors[name]) {
-          check.fieldErrors[name] = t("validation.required", { field: t(labelKey) });
+          check.fieldErrors[name] = t("validation.required", {
+            field: t(labelKey),
+          });
           check.hasErrors = true;
         }
       });
       // NIK wajib diisi dan harus tepat 16 digit angka
       const nikValue = String(form.nik || "").trim();
       if (!nikValue) {
-        check.fieldErrors.nik = t("validation.required", { field: t("profiles.nik") });
+        check.fieldErrors.nik = t("validation.required", {
+          field: t("profiles.nik"),
+        });
         check.hasErrors = true;
       } else if (!/^[0-9]{16}$/.test(nikValue)) {
         check.fieldErrors.nik = t("validation.nikDigits");
@@ -201,7 +216,10 @@ export default function AuthPage() {
         const summary = t("feedback.formValidationError");
         setError(summary);
         toast.error(summary);
-        formTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        formTopRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
         return;
       }
     }
@@ -236,7 +254,10 @@ export default function AuthPage() {
       );
       setError(summary);
       toast.error(summary);
-      formTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      formTopRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     } finally {
       setLoading(false);
     }
@@ -244,6 +265,34 @@ export default function AuthPage() {
 
   const field = (label, name, options = {}) => {
     const fieldError = fieldErrors[name];
+    const isPassword = options.type === "password";
+    const resolvedType = isPassword
+      ? showPassword
+        ? "text"
+        : "password"
+      : options.type || "text";
+
+    const inputElement = (
+      <input
+        className={`${fieldError ? errorInputClass : normalInputClass} ${isPassword ? "pr-10" : ""}`}
+        name={name}
+        type={resolvedType}
+        step={options.step}
+        min={options.min}
+        max={options.max}
+        value={form[name] ?? ""}
+        onChange={change}
+        required={options.required}
+        minLength={options.minLength}
+        maxLength={options.maxLength}
+        inputMode={options.inputMode}
+        pattern={options.pattern}
+        placeholder={options.placeholder}
+        aria-invalid={fieldError ? "true" : undefined}
+        autoComplete={options.autoComplete || "off"}
+      />
+    );
+
     return (
       <label className={`${labelClass} ${options.className || ""}`} key={name}>
         <span>
@@ -252,28 +301,32 @@ export default function AuthPage() {
         </span>
         {options.children ? (
           options.children
+        ) : isPassword ? (
+          <div className="relative">
+            {inputElement}
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={
+                showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"
+              }
+              className="absolute inset-y-0 right-0 mt-1 flex items-center pr-3 text-slate-400 transition hover:text-[#0b2b62]"
+            >
+              {showPassword ? (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         ) : (
-          <input
-            className={fieldError ? errorInputClass : normalInputClass}
-            name={name}
-            type={options.type || "text"}
-            step={options.step}
-            min={options.min}
-            max={options.max}
-            value={form[name] ?? ""}
-            onChange={change}
-            required={options.required}
-            minLength={options.minLength}
-            maxLength={options.maxLength}
-            inputMode={options.inputMode}
-            pattern={options.pattern}
-            placeholder={options.placeholder}
-            aria-invalid={fieldError ? "true" : undefined}
-            autoComplete={options.autoComplete || "off"}
-          />
+          inputElement
         )}
         {fieldError && (
-          <span role="alert" className="mt-1 block text-xs font-medium text-rose-600">
+          <span
+            role="alert"
+            className="mt-1 block text-xs font-medium text-rose-600"
+          >
             {fieldError}
           </span>
         )}
@@ -293,7 +346,9 @@ export default function AuthPage() {
           required={required}
           aria-invalid={fieldErrors[name] ? "true" : undefined}
         >
-          <option value="" disabled hidden>{placeholder}</option>
+          <option value="" disabled hidden>
+            {placeholder}
+          </option>
           {options.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -307,34 +362,38 @@ export default function AuthPage() {
 
   return (
     <main className="min-h-screen bg-[#f3f6fb] text-slate-900">
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur sm:px-8">
         <a
           href="/"
           onClick={(event) => {
             event.preventDefault();
             switchMode("home");
           }}
-          className="flex items-center gap-3"
+          className="flex min-w-0 items-center gap-2 sm:gap-3"
           aria-label="KJRI China"
         >
-          <img src={logo} alt="Logo Konsulat Jenderal Republik Indonesia Guangzhou" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-          <span>
-            <span className="block text-sm font-bold leading-5 text-[#0b2b62]">
+          <img
+            src={logo}
+            alt="Logo Konsulat Jenderal Republik Indonesia Guangzhou"
+            className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-11 sm:w-11"
+          />
+          <span className="min-w-0">
+            <span className="block truncate whitespace-nowrap text-sm font-bold leading-5 text-[#0b2b62]">
               KJRI China
             </span>
-            <span className="block text-[11px] text-slate-500">
+            <span className="hidden truncate text-[11px] text-slate-500 sm:block">
               {t("auth.portalSubtitle")}
             </span>
           </span>
         </a>
-        <nav className="flex items-center gap-2 sm:gap-4">
+        <nav className="flex shrink-0 items-center gap-1.5 sm:gap-4">
           <LanguageSwitcher />
           {/* Tombol yang sedang aktif disembunyikan supaya tidak dobel */}
           {mode !== "login" && (
             <button
               type="button"
               onClick={() => switchMode("login")}
-              className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:text-[#0b2b62]"
+              className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-[#0b2b62] sm:px-3 sm:py-2"
             >
               {t("auth.loginButton")}
             </button>
@@ -343,7 +402,7 @@ export default function AuthPage() {
             <button
               type="button"
               onClick={() => switchMode("register")}
-              className="rounded-lg bg-[#0b2b62] px-4 py-2 text-xs font-semibold text-white hover:bg-[#081f47]"
+              className="whitespace-nowrap rounded-lg bg-[#0b2b62] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#081f47] sm:px-4 sm:py-2"
             >
               {t("auth.registerTitle")}
             </button>
@@ -360,7 +419,11 @@ export default function AuthPage() {
       ) : mode === "login" ? (
         <IndonesiaBackdrop className="login-page flex min-h-[calc(100vh-4rem)] w-full items-center justify-center px-4 pb-32 pt-10">
           <div className="login-card text-slate-900 w-full max-w-[530px] rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_8px_28px_rgba(15,40,80,0.06)] sm:p-10">
-            <img src={logo} alt="" className="login-icon mx-auto mb-4 h-24 w-24 rounded-full object-cover" />
+            <img
+              src={logo}
+              alt=""
+              className="login-icon mx-auto mb-4 h-24 w-24 rounded-full object-cover"
+            />
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-bold tracking-tight">
                 {t("auth.loginTitle")}
@@ -395,12 +458,17 @@ export default function AuthPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b2b62] px-4 py-3 text-sm font-bold text-white hover:bg-[#081f47] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0b2b62] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#081f47] disabled:opacity-60"
               >
                 {loading && (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                 )}
-                <span>{loading ? t("auth.loading") : t("auth.loginButton")}</span>
+                <span>
+                  {loading ? t("auth.loading") : t("auth.loginButton")}
+                </span>
               </button>
             </form>
             <p className="mt-7 text-center text-sm text-slate-500">
@@ -414,8 +482,7 @@ export default function AuthPage() {
               </button>
             </p>
           </div>
-          <p className="absolute inset-x-0 bottom-16 px-4 text-center text-xs drop-shadow">
-          </p>
+          <p className="absolute inset-x-0 bottom-16 px-4 text-center text-xs drop-shadow"></p>
         </IndonesiaBackdrop>
       ) : (
         <section
@@ -524,7 +591,10 @@ export default function AuthPage() {
                         placeholder: "C9182371",
                       })}
                       {field(t("profiles.nik"), "nik", {
-                        placeholder: language === "id" ? "Wajib 16 digit angka" : "Required, 16 digits",
+                        placeholder:
+                          language === "id"
+                            ? "Wajib 16 digit angka"
+                            : "Required, 16 digits",
                         maxLength: 16,
                         minLength: 16,
                         required: true,
@@ -553,11 +623,17 @@ export default function AuthPage() {
                             value={form.gender}
                             onChange={change}
                             required
-                            aria-invalid={fieldErrors.gender ? "true" : undefined}
+                            aria-invalid={
+                              fieldErrors.gender ? "true" : undefined
+                            }
                           >
-                            <option value="" disabled hidden>{t("auth.selectGender")}</option>
+                            <option value="" disabled hidden>
+                              {t("auth.selectGender")}
+                            </option>
                             <option value="Laki-laki">{t("auth.male")}</option>
-                            <option value="Perempuan">{t("auth.female")}</option>
+                            <option value="Perempuan">
+                              {t("auth.female")}
+                            </option>
                           </select>
                         ),
                       })}
@@ -783,7 +859,9 @@ export default function AuthPage() {
                           onChange={change}
                           rows={3}
                           required
-                          aria-invalid={fieldErrors.address ? "true" : undefined}
+                          aria-invalid={
+                            fieldErrors.address ? "true" : undefined
+                          }
                           placeholder={t("auth.addressHint")}
                         />
                       ),
@@ -848,7 +926,10 @@ export default function AuthPage() {
                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0b2b62] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#081f47] disabled:cursor-wait disabled:opacity-60"
                 >
                   {loading && (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   )}
                   <span>
                     {loading

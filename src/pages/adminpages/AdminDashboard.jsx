@@ -136,15 +136,12 @@ export default function AdminDashboard({ onNavigate }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <section className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             {t("dashboard.title")}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {t("dashboard.subtitle")}
-          </p>
         </div>
       </section>
       <FeedbackBanner variant="error" message={error} />
@@ -154,14 +151,14 @@ export default function AdminDashboard({ onNavigate }) {
 
       <section
         aria-label={t("dashboard.statistics")}
-        className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4"
+        className="grid min-w-0 gap-4 sm:grid-cols-2 2xl:grid-cols-4"
       >
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
             <article
               key={stat.label}
-              className="stat-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="stat-card min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <span
@@ -188,7 +185,7 @@ export default function AdminDashboard({ onNavigate }) {
                     : `${Number(stat.value || 0).toLocaleString(language === "id" ? "id-ID" : "en-US")} ${stat.unit}`}
                 </p>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${colorStyles[stat.color]}`}
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold ${colorStyles[stat.color]}`}
                 >
                   {stat.badge}
                 </span>
@@ -198,8 +195,8 @@ export default function AdminDashboard({ onNavigate }) {
         })}
       </section>
 
-      <section className="grid items-start gap-5 2xl:grid-cols-[minmax(0,1.75fr)_minmax(330px,0.9fr)]">
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="grid min-w-0 items-start gap-4 sm:gap-5 2xl:grid-cols-[minmax(0,1.75fr)_minmax(330px,0.9fr)]">
+        <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold">
@@ -250,7 +247,7 @@ export default function AdminDashboard({ onNavigate }) {
             ))}
           </div>
           {distributionView === "map" ? (
-            <div className="mt-2">
+            <div className="mt-2 min-w-0">
               <CityDistributionMap
                 cities={cities}
                 selectedCityId={activeCityId}
@@ -337,16 +334,21 @@ export default function AdminDashboard({ onNavigate }) {
                 </p>
               </div>
             </section>
-            <section className="rounded-xl border border-slate-200 bg-white p-4">
-              <h3 className="text-sm font-bold">
+            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+              <h3 className="text-sm font-bold text-slate-900">
                 {t("dashboard.visaSummary")}
               </h3>
               <div className="mt-3 space-y-2">
-                <div className="flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2 text-[0.8125rem]">
-                  <span className="text-emerald-800">
-                    ● {t("dashboard.safeOrOther")}
+                {/* Visa Aktif */}
+                <div className="flex items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-xs">
+                  <span className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full bg-emerald-600"
+                      aria-hidden="true"
+                    />
+                    {t("dashboard.safeOrOther")}
                   </span>
-                  <strong className="text-emerald-900">
+                  <strong className="text-xs font-bold text-slate-900">
                     {Math.max(
                       Number(summary.total_wni) -
                         Number(summary.visa_expiring) -
@@ -356,23 +358,39 @@ export default function AdminDashboard({ onNavigate }) {
                     {t("dashboard.wniUnit")}
                   </strong>
                 </div>
+
+                {/* Segera Berakhir <= 30 Hari */}
                 <button
                   type="button"
                   onClick={() => onNavigate("Visa")}
-                  className="flex w-full items-center justify-between rounded-lg bg-amber-50 px-3 py-2 text-[0.8125rem] text-amber-800"
+                  className="flex w-full items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-left text-xs transition hover:border-[#0b2b62] hover:bg-white"
                 >
-                  <span>● {t("dashboard.expiringWithin30Days")}</span>
-                  <strong>
+                  <span className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full bg-amber-500"
+                      aria-hidden="true"
+                    />
+                    {t("dashboard.expiringWithin30Days")}
+                  </span>
+                  <strong className="text-xs font-bold text-slate-900">
                     {summary.visa_expiring} {t("dashboard.wniUnit")}
                   </strong>
                 </button>
+
+                {/* Status Kedaluwarsa */}
                 <button
                   type="button"
                   onClick={() => onNavigate("Visa")}
-                  className="flex w-full items-center justify-between rounded-lg bg-rose-50 px-3 py-2 text-[0.8125rem] text-rose-800"
+                  className="flex w-full items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-left text-xs transition hover:border-[#0b2b62] hover:bg-white"
                 >
-                  <span>● {t("dashboard.expiredStatus")}</span>
-                  <strong>
+                  <span className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full bg-rose-600"
+                      aria-hidden="true"
+                    />
+                    {t("dashboard.expiredStatus")}
+                  </span>
+                  <strong className="text-xs font-bold text-slate-900">
                     {summary.visa_expired} {t("dashboard.wniUnit")}
                   </strong>
                 </button>
@@ -396,7 +414,7 @@ export default function AdminDashboard({ onNavigate }) {
           </div>
         </article>
 
-        <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <aside className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold">
@@ -438,7 +456,8 @@ export default function AdminDashboard({ onNavigate }) {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">
-                        {formatName(item.user?.name) || t("dashboard.nameUnavailable")}
+                        {formatName(item.user?.name) ||
+                          t("dashboard.nameUnavailable")}
                       </p>
                       <p className="mt-1 truncate text-[0.8125rem] text-slate-500">
                         {item.city?.name || t("dashboard.cityMissing")} ·{" "}

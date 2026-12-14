@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { ChevronDown, Download, FileSpreadsheet, FileText, Loader2, Table } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  FileSpreadsheet,
+  Loader2,
+  Table,
+} from "lucide-react";
 
 const options = [
-  ["pdf", "PDF (.pdf)", FileText],
   ["excel", "Excel (.xls)", FileSpreadsheet],
   ["csv", "CSV (.csv)", Table],
 ];
@@ -12,7 +17,9 @@ export default function ExportMenu({ busy, label, busyLabel, onSelect }) {
   return (
     <div
       className="relative"
-      onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
+      onBlur={(event) =>
+        !event.currentTarget.contains(event.relatedTarget) && setOpen(false)
+      }
       onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
     >
       <button
@@ -22,9 +29,15 @@ export default function ExportMenu({ busy, label, busyLabel, onSelect }) {
         onClick={() => setOpen((value) => !value)}
         className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 disabled:opacity-60"
       >
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+        {busy ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Download className="h-4 w-4" />
+        )}
         {busy ? busyLabel : label}
-        <ChevronDown className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open && (
         <div className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">

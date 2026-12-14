@@ -1,9 +1,19 @@
 import { formatName } from "../../utils/formatName.js";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, MapPinned, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  MapPinned,
+  UserRound,
+  Pencil,
+  Eye,
+} from "lucide-react";
 import api from "../../utils/api";
-import HomePinMap from "../../components/maps/HomePinMap.jsx";
+import {
+  AdminMapCanvas,
+  CITY_ZOOM_LIMIT,
+} from "../../components/maps/AdminExplorerMap.jsx";
 import FeedbackBanner from "../../components/common/FeedbackBanner.jsx";
 import { useLanguage } from "../../context/useLanguage.js";
 import { useToast } from "../../context/toastStore.js";
@@ -16,30 +26,37 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
   const { t, language } = useLanguage();
   const toast = useToast();
   const { cities, citiesLoading, citiesError } = useWniData();
-  const selectedCityId = useMapFilterStore((state) => state.selectedCityId);
-  const setSelectedCityId = useMapFilterStore((state) => state.setSelectedCityId);
+  const storedCityId = useMapFilterStore((state) => state.selectedCityId);
+  const setStoredCityId = useMapFilterStore((state) => state.setSelectedCityId);
   const [selectedProfile, setSelectedProfile] = useState(null);
+  const [selectedPinId, setSelectedPinId] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
+  const [zoom, setZoom] = useState(4);
+  const [mapInstance, setMapInstance] = useState(null);
   const [error, setError] = useState("");
 
-  const defaultCityId =
-    cities.length > 0
-      ? String(
-          cities.find((city) => Number(city.wni_count) > 0)?.id ?? cities[0].id,
-        )
-      : "";
-  const cityId = selectedCityId || defaultCityId;
+  const defaultCityId = useMemo(
+    () =>
+      cities.length
+        ? String(
+            cities.find((city) => Number(city.wni_count) > 0)?.id ??
+              cities[0].id,
+          )
+        : "",
+    [cities],
+  );
+  const cityId = storedCityId || defaultCityId;
+  const selectedCity = cities.find(
+    (city) => String(city.id) === String(cityId),
+  );
 
-  // pin alamat hanya diminta dari endpoint admin untuk kota terpilih.
+  // Endpoint admin mengirim koordinat rumah lintas kota, tanpa NIK atau data profil sensitif.
   const pinsQuery = useQuery({
-    queryKey: ["admin", "city-pins", cityId],
-    enabled: Boolean(cityId),
-    queryFn: async () =>
-      (await api.get(`/admin/cities/${cityId}/pins`)).data.data ?? [],
+    queryKey: ["admin", "all-home-pins"],
+    queryFn: async () => (await api.get("/admin/home-pins")).data.data ?? [],
   });
-
   const pins = pinsQuery.data ?? [];
-  const loading = pinsQuery.isLoading || pinsQuery.isFetching;
+  const loading = citiesLoading || pinsQuery.isLoading || pinsQuery.isFetching;
   const pageError =
     error ||
     (citiesError
@@ -49,10 +66,16 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
       ? getRequestErrorSummary(pinsQuery.error, t, "map.loadPinsError")
       : "");
 
-  function selectCity(city) {
+  function selectCity(city, targetZoom = CITY_ZOOM_LIMIT + 1) {
     setError("");
+    setSelectedPinId(null);
     setSelectedProfile(null);
-    setSelectedCityId(String(city.id));
+    setStoredCityId(String(city.id));
+    mapInstance?.flyTo(
+      [Number(city.center_lat), Number(city.center_lng)],
+      targetZoom,
+      { duration: 0.7 },
+    );
     toast.info(
       t("feedback.citySelected", {
         city: city.name,
@@ -60,15 +83,28 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
       }),
     );
   }
-
+  const visiblePins = selectedCity
+    ? pins.filter(
+        (pin) =>
+          String(pin.city_id ?? pin.city?.id ?? "") ===
+            String(selectedCity.id) ||
+          String(pin.city?.name ?? pin.city ?? "").toLowerCase() ===
+            String(selectedCity.name ?? "").toLowerCase(),
+      )
+    : pins;
   async function openProfile(pin) {
-    // pin cuma bawa id, detailnya baru diminta saat admin memilihnya.
     setError("");
+    setSelectedPinId(pin.profile_id);
+    const pinCity = cities.find(
+      (city) => String(city.id) === String(pin.city_id),
+    );
+    if (pinCity) setStoredCityId(String(pinCity.id));
+    mapInstance?.flyTo([Number(pin.lat), Number(pin.lng)], 14, {
+      duration: 0.6,
+    });
     setLoadingProfile(true);
     try {
-      const response = await api.get(
-        `/admin/profiles/${pin.profile_id ?? pin.id}`,
-      );
+      const response = await api.get(`/admin/profiles/${pin.profile_id}`);
       setSelectedProfile(response.data.data);
     } catch (requestError) {
       const message = getRequestErrorSummary(
@@ -83,7 +119,6 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
     }
   }
 
-  const selectedCity = cities.find((city) => String(city.id) === cityId);
   const activePin = selectedProfile
     ? pins.find((pin) => Number(pin.profile_id) === Number(selectedProfile.id))
     : null;
@@ -98,6 +133,11 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
         : selectedVisaStatus?.tone === "success"
           ? t("profiles.active")
           : t("profiles.notProvided");
+  const mobilePanelHeight = selectedProfile
+    ? "max-h-[44vh]"
+    : zoom >= CITY_ZOOM_LIMIT
+      ? "max-h-[36vh]"
+      : "max-h-[22vh]";
 
   function displayDate(value) {
     if (!value) return t("map.notFilled");
@@ -107,267 +147,293 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
   }
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <button
-            type="button"
-            onClick={() => onNavigate?.("Ringkasan")}
-            className="mb-2 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+    <div className="relative -mx-3 -my-3 h-[calc(100dvh_-_72px)] min-h-[560px] overflow-hidden bg-slate-200 sm:-mx-6 sm:-my-6 lg:-mx-8 lg:-my-8">
+      <AdminMapCanvas
+        cities={cities}
+        pins={pins}
+        selectedCityId={cityId}
+        selectedPinId={selectedPinId}
+        onSelectCity={(city) => {
+          setSelectedPinId(null);
+          setSelectedProfile(null);
+          setStoredCityId(String(city.id));
+        }}
+        onSelectPin={openProfile}
+        onZoomChange={setZoom}
+        onMapReady={setMapInstance}
+      />
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex justify-between p-3 sm:p-5">
+        <header className="pointer-events-auto w-full max-w-md rounded-xl border border-slate-200/80 bg-white/95 p-2.5 shadow-md backdrop-blur sm:p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="hidden text-[10px] font-bold uppercase tracking-wider text-slate-400 sm:block">
+                {t("map.breadcrumb")}
+              </p>
+              <h1 className="truncate text-sm font-bold text-slate-900 sm:text-base">
+                {t("map.title")}
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate?.("Ringkasan")}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-[#0b2b62] hover:text-[#0b2b62]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("map.backDashboard")}
+            </button>
+          </div>
+
+          {/* Baris kota yang bisa digeser horizontal */}
+          <div
+            onWheel={(e) => {
+              if (e.deltaY !== 0) {
+                e.currentTarget.scrollLeft += e.deltaY;
+              }
+            }}
+            className="mt-2.5 hidden max-w-full cursor-grab items-center gap-1.5 overflow-x-auto pb-1.5 active:cursor-grabbing [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-1 sm:flex"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t("map.backDashboard")}
-          </button>
-          <p className="text-sm text-slate-500">{t("map.breadcrumb")}</p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            {t("map.title")}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">{t("map.subtitle")}</p>
+            {cities.map((city) => {
+              const isSelected = String(city.id) === String(cityId);
+              return (
+                <button
+                  key={city.id}
+                  type="button"
+                  onClick={() => selectCity(city)}
+                  aria-pressed={isSelected}
+                  className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                    isSelected
+                      ? "bg-[#0b2b62] text-white shadow-xs"
+                      : "border border-slate-200 bg-slate-50/80 text-slate-600 hover:border-[#0b2b62] hover:bg-white hover:text-[#0b2b62]"
+                  }`}
+                >
+                  {city.name}{" "}
+                  <span
+                    className={`ml-0.5 ${isSelected ? "opacity-80" : "text-slate-400"}`}
+                  >
+                    {city.wni_count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="mt-2 block sm:hidden">
+            <span className="sr-only">{t("map.chooseCity")}</span>
+            <select
+              value={cityId}
+              onChange={(event) => {
+                const city = cities.find(
+                  (item) => String(item.id) === event.target.value,
+                );
+                if (city) selectCity(city);
+              }}
+              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+            >
+              {cities.map((city) => (
+                <option key={city.id} value={city.id}>
+                  {city.name} · {city.wni_count} {t("dashboard.wniUnit")}
+                </option>
+              ))}
+            </select>
+          </label>
+        </header>
+        <div className="pointer-events-auto hidden rounded-full border border-white/80 bg-white/95 px-3.5 py-2 text-sm font-medium text-slate-600 shadow-lg backdrop-blur sm:block">
+          {zoom < CITY_ZOOM_LIMIT
+            ? t("map.cityAggregateMode")
+            : t("map.homePinMode")}
         </div>
-        <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600">
-          {t("map.selectedCity")}: {selectedCity?.name || t("map.chooseCity")}
-        </span>
-      </header>
+      </div>
 
       <FeedbackBanner
         variant="error"
         message={pageError}
         onDismiss={() => setError("")}
+        className="absolute left-3 right-3 top-52 z-[1100] sm:left-5 sm:right-[25rem] sm:top-44"
       />
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {cities.map((city) => (
-          <button
-            key={city.id}
-            type="button"
-            onClick={() => selectCity(city)}
-            aria-pressed={String(city.id) === cityId}
-            className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${String(city.id) === cityId ? "bg-[#0b2b62] text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50"}`}
-          >
-            {city.name}{" "}
-            <span
-              className={`ml-1 rounded-full px-2 py-0.5 text-xs ${String(city.id) === cityId ? "bg-white/20" : "bg-slate-100"}`}
-            >
-              {city.wni_count}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <section className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-                {t("map.interactive")}
+      <aside
+        className={`absolute bottom-2 left-16 right-2 z-[1000] ${mobilePanelHeight} overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-xl backdrop-blur sm:bottom-5 sm:left-auto sm:right-5 sm:top-5 sm:max-h-none sm:w-80`}
+      >
+        <div className="flex h-full min-h-0 flex-col p-3 sm:p-5">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2 sm:pb-3">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                {selectedProfile
+                  ? t("map.profilePin")
+                  : t("map.savedLocations")}
               </p>
-              <h2 className="mt-1 text-lg font-bold">
-                {selectedCity?.name || t("map.chooseCity")}
+              <h2 className="mt-1 truncate text-base font-bold text-slate-900">
+                {selectedProfile
+                  ? formatName(selectedProfile.user?.name)
+                  : selectedCity?.name || t("map.chooseCity")}
               </h2>
             </div>
-            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-sm font-semibold text-[#0b2b62]">
-              {pins.length} {t("map.homePins")} · {selectedCity?.wni_count ?? 0}{" "}
-              {t("dashboard.wniUnit")}
+            <span className="shrink-0 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#0b2b62]">
+              {zoom < CITY_ZOOM_LIMIT
+                ? `${cities.length} ${t("dashboard.cityUnit")}`
+                : `${visiblePins.length} ${t("map.homePins")}`}
             </span>
           </div>
-          <div className="relative h-[calc(100vh-290px)] min-h-[420px]">
-            {selectedCity && (
-              <HomePinMap
-                city={selectedCity}
-                pins={pins}
-                onSelectPin={openProfile}
-                pinLabel={t("map.homePins")}
-              />
-            )}
-            {!loading && !citiesLoading && pins.length === 0 && (
-              <div className="absolute bottom-5 left-1/2 z-[500] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl border border-slate-200 bg-white/95 p-4 text-center shadow-lg">
-                <MapPinned
-                  className="mx-auto h-5 w-5 text-[#0b2b62]"
-                  aria-hidden="true"
-                />
-                <p className="mt-2 text-sm font-semibold">{t("map.noPins")}</p>
-                <p className="mt-1 text-sm text-slate-500">
-                  {t("map.noPinsHint")}
-                </p>
-              </div>
-            )}
-            {(loading || citiesLoading || loadingProfile) && (
-              <p
-                role="status"
-                className="absolute left-4 top-4 z-[500] inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-slate-600 shadow"
-              >
-                <Loader2 className="h-4 w-4 animate-spin text-[#0b2b62]" aria-hidden="true" />
-                <span>
-                  {t(
-                    loadingProfile
-                      ? "profiles.loadingDetail"
-                      : citiesLoading
-                        ? "map.loadingCities"
-                        : "map.loadingPins",
-                  )}
-                </span>
-              </p>
-            )}
-          </div>
-          <p className="border-t border-slate-100 px-5 py-3 text-sm text-slate-500">
-            {t("map.privacyNotice")}
-          </p>
-        </article>
 
-        <aside className="flex min-h-[320px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-                {t("map.profilePin")}
-              </p>
-              <h2 className="mt-1 text-lg font-bold">
-                {formatName(selectedProfile?.user?.name) || t("map.savedLocations")}
-              </h2>
-            </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">
-              {pins.length} {t("map.homePins")}
-            </span>
-          </div>
-          {selectedProfile ? (
-            <>
-              <div className="mt-4 flex items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0b2b62] text-base font-bold text-white">
-                  {formatName(selectedProfile.user?.name)
-                    .split(/\s+/)
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("") || (
-                    <UserRound className="h-5 w-5" aria-hidden="true" />
-                  )}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-900">
-                    {formatName(selectedProfile.user?.name)}
-                  </p>
-                  <p className="truncate text-sm text-slate-500">
-                    {selectedProfile.user?.email}
-                  </p>
-                </div>
-                <span
-                  className={`ml-auto rounded-full px-2 py-1 text-xs font-semibold ${selectedVisaStatus?.tone === "danger" ? "bg-rose-50 text-rose-700" : selectedVisaStatus?.tone === "warning" ? "bg-amber-50 text-amber-800" : selectedVisaStatus?.tone === "success" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
-                >
-                  {selectedStatusLabel}
-                </span>
-              </div>
-              <dl className="mt-5 space-y-4 text-sm">
-                {[
-                  [t("map.city"), selectedProfile.city?.name],
-                  [t("map.category"), selectedProfile.category?.name],
-                  [t("map.occupation"), selectedProfile.occupation],
-                  [t("map.visaType"), selectedProfile.visa_type?.name],
-                  [
-                    t("map.visaExpiry"),
-                    displayDate(selectedProfile.visa_end_date),
-                  ],
-                  [
-                    t("map.homeCoordinates"),
-                    activePin ? `${activePin.lat}, ${activePin.lng}` : "—",
-                  ],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3"
-                  >
-                    <dt className="text-slate-500">{label}</dt>
-                    <dd className="max-w-[60%] break-words text-right font-semibold text-slate-800">
-                      {value || t("map.notFilled")}
-                    </dd>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {selectedProfile ? (
+              <div className="pt-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b2b62] text-sm font-bold text-white">
+                    {formatName(selectedProfile.user?.name)
+                      .split(/\s+/)
+                      .map((part) => part[0])
+                      .slice(0, 2)
+                      .join("") || <UserRound className="h-5 w-5" />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {formatName(selectedProfile.user?.name)}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {selectedProfile.user?.email}
+                    </p>
                   </div>
-                ))}
-              </dl>
-              <div className="mt-auto grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-[1fr_auto]">
-                <button
-                  type="button"
-                  onClick={() => onOpenProfile?.(selectedProfile.id, "detail")}
-                  className="rounded-xl bg-[#0b2b62] px-4 py-3 text-sm font-semibold text-white hover:bg-[#14408d]"
-                >
-                  {t("map.openProfile")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenProfile?.(selectedProfile.id, "edit")}
-                  className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  {t("map.editProfile")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProfile(null)}
-                  className="text-sm font-medium text-slate-500 hover:text-slate-800 sm:col-span-2"
-                >
-                  <ArrowLeft className="mr-1 inline h-4 w-4" aria-hidden="true" />
-                  {t("map.backToPins")}
-                </button>
-              </div>
-              <p className="mt-3 text-sm leading-5 text-slate-500">
-                {t("map.sensitiveNotice")}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="mt-3 text-sm text-slate-500">
-                {t("map.selectPinHint")}
-              </p>
-              <div className="mt-4 max-h-[calc(100vh-390px)] space-y-2 overflow-y-auto">
-                {pins.map((pin) => {
-                  const latitude = Number(pin.lat ?? pin.home_lat);
-                  const longitude = Number(pin.lng ?? pin.home_lng);
-                  return (
-                    <button
-                      type="button"
-                      key={pin.profile_id ?? pin.id}
-                      disabled={loadingProfile}
-                      onClick={() => openProfile(pin)}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-blue-200 hover:bg-blue-50 disabled:opacity-60"
-                    >
-                      <span className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#0b2b62]">
-                          <MapPinned className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <span>
-                          <span className="block text-sm font-bold text-slate-800">
-                            {t("map.homeOfProfile", {
-                              id: pin.profile_id ?? pin.id,
-                            })}
-                          </span>
-                          <span className="mt-0.5 block text-sm text-slate-500">
-                            {Number.isFinite(latitude)
-                              ? latitude.toFixed(5)
-                              : "—"}
-                            ,{" "}
-                            {Number.isFinite(longitude)
-                              ? longitude.toFixed(5)
-                              : "—"}
-                          </span>
-                        </span>
-                      </span>
-                      <span className="text-[#0b2b62]">→</span>
-                    </button>
-                  );
-                })}
-                {!loading && pins.length === 0 && (
-                  <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
-                    {t("map.noCityPins")}
-                  </p>
-                )}
-                {loading && (
-                  <p
-                    role="status"
-                    className="p-5 text-center text-sm text-slate-500"
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${selectedVisaStatus?.tone === "danger" ? "bg-rose-50 text-rose-700" : selectedVisaStatus?.tone === "warning" ? "bg-amber-50 text-amber-800" : selectedVisaStatus?.tone === "success" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
                   >
-                    {t("map.loadingPins")}
-                  </p>
-                )}
+                    {selectedStatusLabel}
+                  </span>
+                </div>
+                <dl className="mt-4 space-y-2.5 text-xs sm:text-sm">
+                  {[
+                    [t("map.city"), selectedProfile.city?.name],
+                    [t("map.category"), selectedProfile.category?.name],
+                    [t("map.occupation"), selectedProfile.occupation],
+                    [t("map.visaType"), selectedProfile.visa_type?.name],
+                    [
+                      t("map.visaExpiry"),
+                      displayDate(selectedProfile.visa_end_date),
+                    ],
+                    [
+                      t("map.homeCoordinates"),
+                      activePin ? `${activePin.lat}, ${activePin.lng}` : "—",
+                    ],
+                  ].map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="flex items-start justify-between gap-3 border-b border-slate-100 pb-2"
+                    >
+                      <dt className="text-slate-500">{label}</dt>
+                      <dd className="max-w-[60%] break-words text-right font-semibold text-slate-800">
+                        {value || t("map.notFilled")}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-4 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenProfile?.(selectedProfile.id, "detail")
+                    }
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0b2b62] px-3 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#14408d]"
+                  >
+                    <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{t("map.openProfile")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenProfile?.(selectedProfile.id, "edit")}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#0b2b62] hover:bg-slate-50 hover:text-[#0b2b62]"
+                  >
+                    <Pencil
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{t("map.editProfile")}</span>
+                  </button>
+                </div>
+                <div className="mt-2.5 border-t border-slate-100 pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedPinId(null);
+                      setSelectedProfile(null);
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-100/80 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-200/70 hover:text-[#0b2b62]"
+                  >
+                    <ArrowLeft
+                      className="mr-1 inline h-4 w-4"
+                      aria-hidden="true"
+                    />
+                    {t("map.backToPins")}
+                  </button>
+                </div>
               </div>
-            </>
+            ) : (
+              <>
+                <p className="py-2 text-xs leading-4 text-slate-500 sm:py-3 sm:leading-5">
+                  {zoom < CITY_ZOOM_LIMIT
+                    ? t("map.selectCityHint")
+                    : t("map.selectPinHint")}
+                </p>
+                {zoom >= CITY_ZOOM_LIMIT && (
+                  <div className="space-y-2">
+                    {visiblePins.map((pin) => (
+                      <button
+                        key={pin.profile_id}
+                        type="button"
+                        disabled={loadingProfile}
+                        onClick={() => openProfile(pin)}
+                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-2.5 text-left hover:border-blue-200 hover:bg-blue-50 disabled:opacity-60"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <MapPinned
+                            className="h-4 w-4 shrink-0 text-[#0b2b62]"
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0">
+                            <span className="block truncate text-xs font-semibold text-slate-800 sm:text-sm">
+                              {formatName(pin.name) ||
+                                t("map.homeOfProfile", { id: pin.profile_id })}
+                            </span>
+                            <span className="block truncate text-[11px] text-slate-500">
+                              {pin.city_name}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[#0b2b62]">→</span>
+                      </button>
+                    ))}
+                    {!loading && pins.length === 0 && (
+                      <p className="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">
+                        {t("map.noCityPins")}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          {loading && (
+            <p
+              role="status"
+              className="flex items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500"
+            >
+              <Loader2
+                className="h-4 w-4 animate-spin text-[#0b2b62]"
+                aria-hidden="true"
+              />
+              {t("map.loadingPins")}
+            </p>
           )}
-        </aside>
-      </section>
+        </div>
+      </aside>
+
+      <div className="absolute bottom-28 left-3 z-[999] rounded-full bg-white/90 px-2 py-1.5 text-[10px] text-slate-500 shadow sm:left-5 sm:px-3 sm:text-xs">
+        ©{" "}
+        <a href="https://www.openstreetmap.org/copyright" className="underline">
+          <span className="sm:hidden">OSM</span>
+          <span className="hidden sm:inline">OpenStreetMap contributors</span>
+        </a>
+      </div>
     </div>
   );
 }

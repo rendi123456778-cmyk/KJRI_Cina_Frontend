@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Briefcase,
   Eye,
+  EyeOff,
   FileDown,
   FileText,
   IdCard,
@@ -86,12 +87,25 @@ const emptyForm = {
   tags: [],
 };
 
-export default function AdminProfiles({ profileAction, onProfileActionHandled }) {
+function maskSensitiveId(value, visibleStart = 4, visibleEnd = 4) {
+  const id = String(value ?? "");
+  if (id.length <= visibleStart + visibleEnd) {
+    return `${id.slice(0, 1)}${"*".repeat(Math.max(id.length - 2, 0))}${id.slice(-1)}`;
+  }
+  return `${id.slice(0, visibleStart)}${"*".repeat(id.length - visibleStart - visibleEnd)}${id.slice(-visibleEnd)}`;
+}
+
+export default function AdminProfiles({
+  profileAction,
+  onProfileActionHandled,
+}) {
   const { t, language } = useLanguage();
   const toast = useToast();
   const queryClient = useQueryClient();
   const selectedCityId = useMapFilterStore((state) => state.selectedCityId);
-  const setSelectedCityId = useMapFilterStore((state) => state.setSelectedCityId);
+  const setSelectedCityId = useMapFilterStore(
+    (state) => state.setSelectedCityId,
+  );
   const initialFilters = { ...emptyFilters, city_id: selectedCityId };
   const [filters, setFilters] = useState(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
@@ -102,6 +116,8 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [isNikVisible, setIsNikVisible] = useState(false);
+  const [isPassportNumberVisible, setIsPassportNumberVisible] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [selectedDocuments, setSelectedDocuments] = useState({
     passport: null,
@@ -190,7 +206,11 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
         if (cancelled) return;
         const profile = response.data.data;
         if (profileAction.action === "edit") populateEditForm(profile);
-        else setDetail(profile);
+        else {
+          setIsNikVisible(false);
+          setIsPassportNumberVisible(false);
+          setDetail(profile);
+        }
       })
       .catch((requestError) => {
         if (!cancelled) {
@@ -219,6 +239,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
       }),
       queryClient.invalidateQueries({ queryKey: WNI_CITIES_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: ["admin", "city-pins"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin", "all-home-pins"] }),
       queryClient.invalidateQueries({ queryKey: ["admin", "visa-records"] }),
       queryClient.invalidateQueries({ queryKey: ["admin", "visa-expiring"] }),
     ]);
@@ -243,7 +264,9 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
         ? t("feedback.profileUpdated")
         : t("feedback.profileCreated");
       toast.success(
-        uploadedDocs ? `${baseMsg} ${t("feedback.documentsUploaded")}` : baseMsg,
+        uploadedDocs
+          ? `${baseMsg} ${t("feedback.documentsUploaded")}`
+          : baseMsg,
       );
     },
   });
@@ -304,29 +327,22 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
 
   async function openEdit(profile) {
     setError("");
-    if (
-      profile.address === undefined &&
-      profile.nik === undefined &&
-      profile.passport_number === undefined
-    ) {
-      setLoadingProfileId(profile.id);
-      try {
-        const response = await api.get(`/admin/profiles/${profile.id}`);
-        populateEditForm(response.data.data);
-      } catch (requestError) {
-        const message = getRequestErrorSummary(
-          requestError,
-          t,
-          "profiles.detailError",
-        );
-        setError(message);
-        toast.error(message);
-      } finally {
-        setLoadingProfileId(null);
-      }
-      return;
+    setLoadingProfileId(profile.id);
+    try {
+      // daftar profil hanya memuat sebagian kolom; selalu ambil detail lengkap sebelum mengisi form edit.
+      const response = await api.get(`/admin/profiles/${profile.id}`);
+      populateEditForm(response.data.data);
+    } catch (requestError) {
+      const message = getRequestErrorSummary(
+        requestError,
+        t,
+        "profiles.detailError",
+      );
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoadingProfileId(null);
     }
-    populateEditForm(profile);
   }
 
   async function submitForm(event) {
@@ -375,6 +391,8 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
 
   async function showDetail(profile) {
     setError("");
+    setIsNikVisible(false);
+    setIsPassportNumberVisible(false);
     setLoadingProfileId(profile.id);
     try {
       const response = await api.get(`/admin/profiles/${profile.id}`);
@@ -402,7 +420,11 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
         formatName(targetProfile.user?.name) || targetProfile.user?.email || "";
       try {
         await deleteProfileMutation.mutateAsync(targetProfile.id);
-        if (detail?.id === targetProfile.id) setDetail(null);
+        if (detail?.id === targetProfile.id) {
+          setIsNikVisible(false);
+          setIsPassportNumberVisible(false);
+          setDetail(null);
+        }
         if (editing?.id === targetProfile.id) closeModal();
         setConfirmTarget(null);
         toast.success(t("feedback.profileDeleted", { name }));
@@ -554,16 +576,13 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
     deleteProfileMutation.isPending || deleteDocumentMutation.isPending;
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-slate-500">{t("profiles.breadcrumb")}</p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">
             {t("profiles.title")}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {t("profiles.subtitle")}
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <ExportMenu
@@ -590,7 +609,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
 
       <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <form
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5"
+          className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-5"
           onSubmit={(event) => {
             event.preventDefault();
             loadProfiles(1, filters);
@@ -603,7 +622,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
             onChange={(event) =>
               setFilters({ ...filters, search: event.target.value })
             }
-            className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-[#0b2b62] focus:outline-none"
+            className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-[#0b2b62] focus:outline-none"
           />
           <select
             aria-label={t("profiles.city")}
@@ -613,7 +632,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
               setFilters({ ...filters, city_id: cityId });
               setSelectedCityId(cityId);
             }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
+            className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
           >
             <option value="">{t("profiles.allCities")}</option>
             {cities.map((city) => (
@@ -628,7 +647,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
             onChange={(event) =>
               setFilters({ ...filters, category_id: event.target.value })
             }
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
+            className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
           >
             <option value="">{t("profiles.allCategories")}</option>
             {categories.map((item) => (
@@ -643,7 +662,7 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
             onChange={(event) =>
               setFilters({ ...filters, visa_type_id: event.target.value })
             }
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
+            className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
           >
             <option value="">{t("profiles.allVisas")}</option>
             {visaTypes.map((item) => (
@@ -767,7 +786,10 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                           className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
                         >
                           {downloadingKey === `${profile.id}-passport` ? (
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <Loader2
+                              className="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
                           ) : (
                             <IdCard className="h-4 w-4" aria-hidden="true" />
                           )}
@@ -784,7 +806,10 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                           className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
                         >
                           {downloadingKey === `${profile.id}-visa` ? (
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <Loader2
+                              className="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
                           ) : (
                             <FileDown className="h-4 w-4" aria-hidden="true" />
                           )}
@@ -798,7 +823,10 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                           className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62]"
                         >
                           {rowLoading ? (
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <Loader2
+                              className="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
                           ) : (
                             <Eye className="h-4 w-4" aria-hidden="true" />
                           )}
@@ -815,7 +843,9 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                         </button>
                         <button
                           type="button"
-                          onClick={() => setConfirmTarget({ type: "profile", profile })}
+                          onClick={() =>
+                            setConfirmTarget({ type: "profile", profile })
+                          }
                           title={t("profiles.delete")}
                           aria-label={t("profiles.delete")}
                           className="inline-flex items-center justify-center rounded-lg border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 border-rose-100 text-rose-600 hover:bg-rose-50"
@@ -829,7 +859,10 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
               })}
               {!loading && profiles.length === 0 && (
                 <tr>
-                  <td colSpan="7" className="px-4 py-12 text-center text-slate-500">
+                  <td
+                    colSpan="7"
+                    className="px-4 py-12 text-center text-slate-500"
+                  >
                     <p>{t("profiles.noResults")}</p>
                     {(activeFilterCount > 0 || hasDraftFilterChanges) && (
                       <button
@@ -875,9 +908,6 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-wide text-[#14408d]">
-                  {t("profiles.profileManagement")}
-                </p>
                 <h2 id="profile-form-title" className="mt-1 text-xl font-bold">
                   {editing
                     ? t("profiles.editTitle")
@@ -893,9 +923,6 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                 ×
               </button>
             </div>
-            <p className="mt-2 rounded-lg bg-blue-50 p-3 text-sm leading-5 text-blue-900">
-              {t("profiles.privacyNotice")}
-            </p>
             <FeedbackBanner
               variant="error"
               message={formError}
@@ -1204,7 +1231,8 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                   fieldName: "passport_document",
                   label: t("profiles.passportDocument"),
                   hasExisting: editing?.has_passport_document,
-                  downloadText: t("profiles.downloadPassport"),
+                  filename: editing?.passport_document_name,
+                  downloadText: t("profiles.downloadDocument"),
                   deleteText: t("profiles.deletePassport"),
                 },
                 {
@@ -1212,61 +1240,139 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                   fieldName: "visa_document",
                   label: t("profiles.visaDocument"),
                   hasExisting: editing?.has_visa_document,
-                  downloadText: t("profiles.downloadVisa"),
+                  filename: editing?.visa_document_name,
+                  downloadText: t("profiles.downloadDocument"),
                   deleteText: t("profiles.deleteVisa"),
                 },
               ].map((doc) => (
-                <div key={doc.type} className="space-y-2">
-                  <label className="block text-sm">
-                    <span className="mb-1.5 block font-medium text-slate-700">
+                <div
+                  key={doc.type}
+                  className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs"
+                >
+                  <div className="space-y-2.5">
+                    <span
+                      className="line-clamp-1 block text-xs font-bold text-slate-800"
+                      title={doc.label}
+                    >
                       {doc.label}
                     </span>
-                    <input
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0] || null;
-                        setSelectedDocuments((current) => ({
-                          ...current,
-                          [doc.type]: file,
-                        }));
-                        setFieldErrors((current) => {
-                          if (!current[doc.fieldName]) return current;
-                          const next = { ...current };
-                          delete next[doc.fieldName];
-                          return next;
-                        });
-                      }}
-                      className={`block w-full rounded-lg border p-2 text-sm ${fieldErrors[doc.fieldName] ? "border-rose-500" : "border-slate-300"}`}
-                    />
-                  </label>
-                  {fieldErrors[doc.fieldName] && (
-                    <p role="alert" className="text-xs font-medium text-rose-600">
-                      {fieldErrors[doc.fieldName]}
-                    </p>
-                  )}
+
+                    <label
+                      className={`group flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-3 py-3.5 text-center transition ${
+                        fieldErrors[doc.fieldName]
+                          ? "border-rose-400 bg-rose-50/30"
+                          : "border-slate-300 bg-slate-50/60 hover:border-[#0b2b62] hover:bg-blue-50/30"
+                      }`}
+                    >
+                      <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        className="sr-only"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0] || null;
+                          setSelectedDocuments((current) => ({
+                            ...current,
+                            [doc.type]: file,
+                          }));
+                          setFieldErrors((current) => {
+                            if (!current[doc.fieldName]) return current;
+                            const next = { ...current };
+                            delete next[doc.fieldName];
+                            return next;
+                          });
+                        }}
+                      />
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0b2b62] transition group-hover:border-[#0b2b62]">
+                        <FileText className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="mt-2 text-xs font-semibold text-[#0b2b62] group-hover:underline">
+                        {selectedDocuments[doc.type]
+                          ? "Ganti berkas terpilih"
+                          : "Klik untuk memilih berkas"}
+                      </span>
+                      <span className="mt-0.5 text-[11px] text-slate-400">
+                        PDF, JPG, PNG (maks. 5 MB)
+                      </span>
+                    </label>
+
+                    {selectedDocuments[doc.type] && (
+                      <div
+                        role="status"
+                        className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-200 border-l-4 border-l-[#0b2b62] bg-slate-50/80 px-2.5 py-2"
+                      >
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full bg-emerald-600"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[10px] font-semibold text-slate-500">
+                            {t("profiles.fileSelected")}
+                          </p>
+                          <p className="truncate text-xs font-semibold text-slate-800">
+                            {selectedDocuments[doc.type].name}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {fieldErrors[doc.fieldName] && (
+                      <p
+                        role="alert"
+                        className="text-xs font-medium text-rose-600"
+                      >
+                        {fieldErrors[doc.fieldName]}
+                      </p>
+                    )}
+                  </div>
+
                   {doc.hasExisting && (
-                    <div className="flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => downloadDocument(editing, doc.type)}
-                        className="text-sm font-semibold text-[#0b2b62] hover:underline"
-                      >
-                        {doc.downloadText}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfirmTarget({
-                            type: "document",
-                            profile: editing,
-                            documentType: doc.type,
-                          })
-                        }
-                        className="text-sm font-semibold text-rose-600 hover:underline"
-                      >
-                        {doc.deleteText}
-                      </button>
+                    <div className="rounded-lg border border-slate-200/90 bg-slate-50/50 p-2.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-[#0b2b62]">
+                          <FileText
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            Berkas tersimpan
+                          </p>
+                          <p className="truncate text-xs font-semibold text-slate-800">
+                            {doc.filename || t("profiles.documentUploaded")}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-2.5 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => downloadDocument(editing, doc.type)}
+                          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0b2b62] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#14408d]"
+                        >
+                          <FileDown
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{doc.downloadText}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmTarget({
+                              type: "document",
+                              profile: editing,
+                              documentType: doc.type,
+                            })
+                          }
+                          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <Trash2
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{doc.deleteText}</span>
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1285,7 +1391,10 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                   className="inline-flex items-center gap-2 rounded-lg bg-[#0b2b62] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   {saveProfileMutation.isPending && (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   )}
                   <span>
                     {saveProfileMutation.isPending
@@ -1321,7 +1430,11 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
               </div>
               <button
                 type="button"
-                onClick={() => setDetail(null)}
+                onClick={() => {
+                  setIsNikVisible(false);
+                  setIsPassportNumberVisible(false);
+                  setDetail(null);
+                }}
                 className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 aria-label={t("profiles.close")}
               >
@@ -1363,15 +1476,53 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
                       {[
                         [t("profiles.fullName"), formatName(detail.user?.name)],
-                        [t("profiles.nik"), detail.nik],
+                        [t("profiles.nik"), detail.nik, "nik"],
                         [t("profiles.birthPlace"), detail.birth_place],
-                        [t("profiles.birthDate"), displayDate(detail.birth_date)],
+                        [
+                          t("profiles.birthDate"),
+                          displayDate(detail.birth_date),
+                        ],
                         [t("profiles.gender"), detail.gender],
-                      ].map(([label, value]) => (
+                      ].map(([label, value, sensitiveType = ""]) => (
                         <div key={label}>
                           <dt className="text-xs text-slate-400">{label}</dt>
-                          <dd className="mt-0.5 break-words text-sm font-semibold text-slate-800">
-                            {value || t("profiles.notProvided")}
+                          <dd className="mt-0.5 flex min-w-0 items-center justify-between gap-2 text-sm font-semibold text-slate-800">
+                            <span className="min-w-0 break-all">
+                              {value
+                                ? sensitiveType === "nik" && !isNikVisible
+                                  ? maskSensitiveId(value)
+                                  : value
+                                : t("profiles.notProvided")}
+                            </span>
+                            {sensitiveType === "nik" && value && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setIsNikVisible((visible) => !visible)
+                                }
+                                aria-pressed={isNikVisible}
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#0b2b62]"
+                                aria-label={t(
+                                  isNikVisible
+                                    ? "profiles.hideNik"
+                                    : "profiles.showNik",
+                                )}
+                                title={t(
+                                  isNikVisible
+                                    ? "profiles.hideNik"
+                                    : "profiles.showNik",
+                                )}
+                              >
+                                {isNikVisible ? (
+                                  <EyeOff
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Eye className="h-4 w-4" aria-hidden="true" />
+                                )}
+                              </button>
+                            )}
                           </dd>
                         </div>
                       ))}
@@ -1385,7 +1536,11 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                     </h3>
                     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
                       {[
-                        [t("profiles.passportNumber"), detail.passport_number],
+                        [
+                          t("profiles.passportNumber"),
+                          detail.passport_number,
+                          "passport",
+                        ],
                         [t("profiles.visaType"), detail.visa_type?.name],
                         [
                           t("profiles.passportValidity"),
@@ -1395,11 +1550,49 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                           t("profiles.visaValidity"),
                           `${displayDate(detail.visa_start_date)} – ${displayDate(detail.visa_end_date)}`,
                         ],
-                      ].map(([label, value]) => (
+                      ].map(([label, value, sensitiveType = ""]) => (
                         <div key={label}>
                           <dt className="text-xs text-slate-400">{label}</dt>
-                          <dd className="mt-0.5 break-words text-sm font-semibold text-slate-800">
-                            {value || t("profiles.notProvided")}
+                          <dd className="mt-0.5 flex min-w-0 items-center justify-between gap-2 text-sm font-semibold text-slate-800">
+                            <span className="min-w-0 break-all">
+                              {value
+                                ? sensitiveType === "passport" &&
+                                  !isPassportNumberVisible
+                                  ? maskSensitiveId(value, 1, 2)
+                                  : value
+                                : t("profiles.notProvided")}
+                            </span>
+                            {sensitiveType === "passport" && value && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setIsPassportNumberVisible(
+                                    (visible) => !visible,
+                                  )
+                                }
+                                aria-pressed={isPassportNumberVisible}
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#0b2b62]"
+                                aria-label={t(
+                                  isPassportNumberVisible
+                                    ? "profiles.hidePassportNumber"
+                                    : "profiles.showPassportNumber",
+                                )}
+                                title={t(
+                                  isPassportNumberVisible
+                                    ? "profiles.hidePassportNumber"
+                                    : "profiles.showPassportNumber",
+                                )}
+                              >
+                                {isPassportNumberVisible ? (
+                                  <EyeOff
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Eye className="h-4 w-4" aria-hidden="true" />
+                                )}
+                              </button>
+                            )}
                           </dd>
                         </div>
                       ))}
@@ -1481,7 +1674,9 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
-                              disabled={downloadingKey === `${detail.id}-${type}`}
+                              disabled={
+                                downloadingKey === `${detail.id}-${type}`
+                              }
                               onClick={() => downloadDocument(detail, type)}
                               className="inline-flex items-center gap-1.5 rounded-lg bg-[#081f47] px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
                             >
@@ -1510,9 +1705,6 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                         )}
                       </div>
                     ))}
-                    <p className="text-xs leading-5 text-slate-400">
-                      {t("profiles.privacyNotice")}
-                    </p>
                   </section>
                 </div>
 
@@ -1600,7 +1792,6 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                   </div>
                   <div className="flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-xs leading-5 text-blue-900">
                     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                    {t("profiles.privacyNotice")}
                   </div>
                 </aside>
               </div>
@@ -1636,8 +1827,10 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                 <button
                   type="button"
                   onClick={() => {
+                    setIsNikVisible(false);
+                    setIsPassportNumberVisible(false);
                     setDetail(null);
-                    populateEditForm(detail);
+                    void openEdit(detail);
                   }}
                   className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
                 >
@@ -1645,7 +1838,11 @@ export default function AdminProfiles({ profileAction, onProfileActionHandled })
                 </button>
                 <button
                   type="button"
-                  onClick={() => setDetail(null)}
+                  onClick={() => {
+                    setIsNikVisible(false);
+                    setIsPassportNumberVisible(false);
+                    setDetail(null);
+                  }}
                   className="rounded-lg bg-[#081f47] px-4 py-2 text-xs font-semibold text-white"
                 >
                   {t("profiles.closeDetails")}

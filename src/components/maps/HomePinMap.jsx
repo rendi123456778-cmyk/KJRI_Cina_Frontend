@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { formatName } from "../../utils/formatName";
 import {
   CircleMarker,
   MapContainer,
@@ -19,11 +20,47 @@ function MapViewport({ city }) {
 
   return null;
 }
+function FocusSelectedPin({ pins, selectedPinId, markerRefs }) {
+  const map = useMap();
 
-export default function HomePinMap({ city, pins = [], onSelectPin, pinLabel = "WNI home pin", className = "" }) {
+  useEffect(() => {
+    if (selectedPinId == null) return;
+
+    const pin = pins.find(
+      (item) => String(item.profile_id ?? item.id) === String(selectedPinId),
+    );
+
+    if (!pin) return;
+
+    const latitude = Number(pin.lat ?? pin.home_lat);
+    const longitude = Number(pin.lng ?? pin.home_lng);
+
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+
+    map.flyTo([latitude, longitude], Math.max(map.getZoom(), 14), {
+      duration: 0.6,
+    });
+
+    markerRefs.current.get(String(selectedPinId))?.openPopup();
+  }, [pins, selectedPinId, map, markerRefs]);
+
+  return null;
+}
+
+export default function HomePinMap({
+  city,
+  pins = [],
+  onSelectPin,
+  selectedPinId,
+  pinLabel = "WNI home pin",
+  className = "",
+}) {
+  const markerRefs = useRef(new Map());
   // peta ini dipakai panel admin untuk melihat pin rumah.
   const center = [Number(city?.center_lat), Number(city?.center_lng)];
-  const mapCenter = center.every(Number.isFinite) ? center : [35.8617, 104.1954];
+  const mapCenter = center.every(Number.isFinite)
+    ? center
+    : [35.8617, 104.1954];
 
   return (
     <MapContainer
@@ -34,6 +71,11 @@ export default function HomePinMap({ city, pins = [], onSelectPin, pinLabel = "W
       className={`h-full min-h-[420px] w-full ${className}`}
     >
       <MapViewport city={city} />
+      <FocusSelectedPin
+        pins={pins}
+        selectedPinId={selectedPinId}
+        markerRefs={markerRefs}
+      />
       {/* leaflet mengambil gambar jalan dari tile openstreetmap. */}
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -42,22 +84,35 @@ export default function HomePinMap({ city, pins = [], onSelectPin, pinLabel = "W
       {pins.map((pin) => {
         const latitude = Number(pin.lat ?? pin.home_lat);
         const longitude = Number(pin.lng ?? pin.home_lng);
-        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+        const markerId = String(pin.profile_id ?? pin.id);
+        const isSelected = markerId === String(selectedPinId);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude))
+          return null;
 
         return (
           <CircleMarker
-            key={pin.profile_id ?? pin.id}
+            key={markerId}
+            ref={(marker) => {
+              if (marker) {
+                markerRefs.current.set(markerId, marker);
+              } else {
+                markerRefs.current.delete(markerId);
+              }
+            }}
             center={[latitude, longitude]}
-            radius={10}
+            radius={isSelected ? 13 : 10}
             pathOptions={{
               color: "#ffffff",
               weight: 3,
-              fillColor: "#0b2b62",
+              fillColor: isSelected ? "#0d9488" : "#0b2b62",
               fillOpacity: 1,
             }}
             eventHandlers={{ click: () => onSelectPin?.(pin) }}
           >
-            <Popup>{pinLabel} #{pin.profile_id ?? pin.id}</Popup>
+            <Popup>
+              {formatName(pin.name) ||
+                `${pinLabel} #${pin.profile_id ?? pin.id}`}
+            </Popup>
           </CircleMarker>
         );
       })}

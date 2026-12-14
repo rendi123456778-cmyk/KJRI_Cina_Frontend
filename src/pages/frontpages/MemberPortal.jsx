@@ -68,7 +68,12 @@ import { WNI_CITIES_QUERY_KEY } from "../../context/WniDataQuery.js";
 const CATALOG_LABELS = {
   en: {
     categories: { 1: "Student", 2: "Worker", 3: "Family", 4: "Tourist" },
-    visaTypes: { 1: "Student Visa", 2: "Work Visa", 3: "Family Visa", 4: "Visit Visa" },
+    visaTypes: {
+      1: "Student Visa",
+      2: "Work Visa",
+      3: "Family Visa",
+      4: "Visit Visa",
+    },
   },
 };
 
@@ -90,11 +95,13 @@ function categoryIcon(category) {
 
 function CategoryIcon({ category, className = "h-3.5 w-3.5" }) {
   const id = Number(category?.id ?? category?.category_id ?? category);
-  if (id === 1) return <GraduationCap className={className} aria-hidden="true" />;
+  if (id === 1)
+    return <GraduationCap className={className} aria-hidden="true" />;
   if (id === 2) return <Briefcase className={className} aria-hidden="true" />;
   if (id === 3) return <Users className={className} aria-hidden="true" />;
   if (id === 4) return <Luggage className={className} aria-hidden="true" />;
-  if (category === "all") return <LayoutGrid className={className} aria-hidden="true" />;
+  if (category === "all")
+    return <LayoutGrid className={className} aria-hidden="true" />;
   return <UserRound className={className} aria-hidden="true" />;
 }
 
@@ -137,7 +144,9 @@ function maskSensitiveValue(value) {
 
 // Samakan nilai jenis kelamin dari backend ("male"/"female") dengan pilihan form
 function normalizeGender(value) {
-  const text = String(value ?? "").trim().toLowerCase();
+  const text = String(value ?? "")
+    .trim()
+    .toLowerCase();
   if (["laki-laki", "male", "l", "m"].includes(text)) return "Laki-laki";
   if (["perempuan", "female", "p", "f"].includes(text)) return "Perempuan";
   return value ?? "";
@@ -172,7 +181,6 @@ function formFromProfile(profile) {
     tags: Array.isArray(profile.tags) ? profile.tags : [],
   };
 }
-
 
 // Semua kolom profil member wajib diisi.
 // [nama field, kunci label, id bagian di form edit]
@@ -211,10 +219,24 @@ const selectClass = (hasError) =>
 function ProgressRing({ value, size = 92, stroke = 8 }) {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (Math.min(100, Math.max(0, value)) / 100) * circumference;
+  const offset =
+    circumference - (Math.min(100, Math.max(0, value)) / 100) * circumference;
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={stroke} />
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className="-rotate-90"
+      aria-hidden="true"
+    >
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="rgba(255,255,255,0.18)"
+        strokeWidth={stroke}
+      />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -245,14 +267,18 @@ function stripNumber(text) {
 function EditSectionTitle({ number, icon: Icon, title, color }) {
   return (
     <div className="flex items-center gap-3 sm:col-span-2">
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${color}`}>
+      <span
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${color}`}
+      >
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1 border-b border-slate-100 pb-2">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           {String(number).padStart(2, "0")}
         </p>
-        <h3 className="text-base font-bold text-slate-900">{stripNumber(title)}</h3>
+        <h3 className="text-base font-bold text-slate-900">
+          {stripNumber(title)}
+        </h3>
       </div>
     </div>
   );
@@ -260,13 +286,17 @@ function EditSectionTitle({ number, icon: Icon, title, color }) {
 
 function InfoItem({ icon: Icon, label, value, wide = false, action }) {
   return (
-    <div className={`group flex min-w-0 items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-blue-100 hover:bg-blue-50/50 ${wide ? "sm:col-span-2" : ""}`}>
+    <div
+      className={`group flex min-w-0 items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-blue-100 hover:bg-blue-50/50 ${wide ? "sm:col-span-2" : ""}`}
+    >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#14408d] shadow-sm ring-1 ring-slate-100 transition group-hover:scale-105">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-xs text-slate-500">{label}</p>
-        <p className="mt-0.5 break-words text-sm font-semibold text-slate-800">{value}</p>
+        <p className="mt-0.5 break-words text-sm font-semibold text-slate-800">
+          {value}
+        </p>
       </div>
       {action}
     </div>
@@ -350,7 +380,7 @@ export default function MemberPortal({ user, onLogout }) {
     enabled: Boolean(user?.id && selectedCategoryId),
   });
   const mapCities = selectedCategoryId
-    ? categoryCitiesQuery.data ?? []
+    ? (categoryCitiesQuery.data ?? [])
     : citySummary;
   const activeCityId =
     mapCities.find((city) => String(city.id) === String(selectedCityId))?.id ??
@@ -405,20 +435,53 @@ export default function MemberPortal({ user, onLogout }) {
     visa: Boolean(profile?.has_visa_document),
   };
   // Daftar kolom yang masih kosong di profil tersimpan
+  const isFieldFilled = (name) => {
+    if (String(profileForm?.[name] ?? "").trim() !== "") return true;
+    if (String(profile?.[name] ?? "").trim() !== "") return true;
+
+    if (name === "nik") {
+      return Boolean(profile?.masked_nik || profile?.has_nik);
+    }
+    if (name === "passport_number") {
+      return Boolean(profile?.masked_passport_number || profile?.has_passport);
+    }
+    if (name === "home_lat" || name === "home_lng") {
+      return Boolean(
+        profile?.has_home_location ||
+        profile?.has_home_pin ||
+        profile?.has_coordinates ||
+        (profile?.home_lat != null && profile?.home_lng != null),
+      );
+    }
+    return false;
+  };
+
   const missingItems = profile
     ? [
-        ...REQUIRED_FIELDS.filter(
-          ([name]) => !String(profileForm[name] ?? "").trim(),
-        ).map(([name, labelKey, section]) => ({
-          name,
-          label: t(labelKey),
-          section,
-        })),
+        ...REQUIRED_FIELDS.filter(([name]) => !isFieldFilled(name)).map(
+          ([name, labelKey, section]) => ({
+            name,
+            label: t(labelKey),
+            section,
+          }),
+        ),
         ...(!hasDocument.passport
-          ? [{ name: "passport_document", label: t("member.passportDocument"), section: "documents" }]
+          ? [
+              {
+                name: "passport_document",
+                label: t("member.passportDocument"),
+                section: "documents",
+              },
+            ]
           : []),
         ...(!hasDocument.visa
-          ? [{ name: "visa_document", label: t("member.visaDocument"), section: "documents" }]
+          ? [
+              {
+                name: "visa_document",
+                label: t("member.visaDocument"),
+                section: "documents",
+              },
+            ]
           : []),
       ]
     : [];
@@ -428,17 +491,27 @@ export default function MemberPortal({ user, onLogout }) {
     : 0;
   // Kolom yang sudah terisi di form edit (untuk progress di dialog)
   const filledInForm =
-    REQUIRED_FIELDS.filter(([name]) => String(form[name] ?? "").trim()).length +
+    REQUIRED_FIELDS.filter(
+      ([name]) =>
+        Boolean(String(form[name] ?? "").trim()) || isFieldFilled(name),
+    ).length +
     (hasDocument.passport || files.passport ? 1 : 0) +
     (hasDocument.visa || files.visa ? 1 : 0);
   const formPercent = Math.round((filledInForm / totalChecks) * 100);
   const visaTimeline = (() => {
     if (!profile?.visa_start_date || !profile?.visa_end_date) return null;
-    const start = new Date(`${profile.visa_start_date.slice(0, 10)}T00:00:00`).getTime();
-    const end = new Date(`${profile.visa_end_date.slice(0, 10)}T00:00:00`).getTime();
+    const start = new Date(
+      `${profile.visa_start_date.slice(0, 10)}T00:00:00`,
+    ).getTime();
+    const end = new Date(
+      `${profile.visa_end_date.slice(0, 10)}T00:00:00`,
+    ).getTime();
     if (!(end > start)) return null;
     const now = new Date(`${todayDate}T00:00:00`).getTime();
-    return Math.min(100, Math.max(0, Math.round(((now - start) / (end - start)) * 100)));
+    return Math.min(
+      100,
+      Math.max(0, Math.round(((now - start) / (end - start)) * 100)),
+    );
   })();
   const passportStatus = getVisaStatus(profile?.passport_expiry_date);
   const documentCount = Number(hasDocument.passport) + Number(hasDocument.visa);
@@ -545,7 +618,10 @@ export default function MemberPortal({ user, onLogout }) {
       icon: FileText,
       label: L("Dokumen terunggah", "Documents uploaded"),
       value: `${documentCount}/2`,
-      hint: documentCount === 2 ? L("Paspor & visa aman", "Passport & visa saved") : L("Ada dokumen yang kurang", "A document is missing"),
+      hint:
+        documentCount === 2
+          ? L("Paspor & visa aman", "Passport & visa saved")
+          : L("Ada dokumen yang kurang", "A document is missing"),
       iconClass: "bg-gradient-to-br from-violet-500 to-indigo-600",
       valueClass: "text-slate-900",
     },
@@ -555,7 +631,9 @@ export default function MemberPortal({ user, onLogout }) {
       label: L("WNI di kota saya", "WNI in my city"),
       value:
         myCityCount != null
-          ? Number(myCityCount).toLocaleString(language === "id" ? "id-ID" : "en-US")
+          ? Number(myCityCount).toLocaleString(
+              language === "id" ? "id-ID" : "en-US",
+            )
           : "—",
       hint: profile?.city?.name || t("member.cityNotSelected"),
       iconClass: "bg-gradient-to-br from-rose-400 to-rose-600",
@@ -568,23 +646,41 @@ export default function MemberPortal({ user, onLogout }) {
       label: L("Identitas", "Identity"),
       icon: UserRound,
       items: [
-        { icon: IdCard, label: t("member.nik"), value: sensitive(nikValue), sensitive: true },
+        {
+          icon: IdCard,
+          label: t("member.nik"),
+          value: sensitive(nikValue),
+          sensitive: true,
+        },
         { icon: UserRound, label: t("member.gender"), value: genderLabel },
         {
           icon: CalendarDays,
           label: `${t("member.birthPlace")} / ${t("member.birthDate")}`,
           value:
-            [profile?.birth_place, profile?.birth_date ? displayDate(profile.birth_date) : ""]
+            [
+              profile?.birth_place,
+              profile?.birth_date ? displayDate(profile.birth_date) : "",
+            ]
               .filter(Boolean)
               .join(", ") || notFilled,
         },
         {
           icon: categoryIcon(profile?.category ?? profile?.category_id),
           label: t("member.category"),
-          value: catalogLabel(t, language, "categories", profile?.category) || notFilled,
+          value:
+            catalogLabel(t, language, "categories", profile?.category) ||
+            notFilled,
         },
-        { icon: Briefcase, label: t("member.occupation"), value: profile?.occupation || notFilled },
-        { icon: Building2, label: t("member.institution"), value: profile?.institution || notFilled },
+        {
+          icon: Briefcase,
+          label: t("member.occupation"),
+          value: profile?.occupation || notFilled,
+        },
+        {
+          icon: Building2,
+          label: t("member.institution"),
+          value: profile?.institution || notFilled,
+        },
       ],
     },
     {
@@ -592,7 +688,12 @@ export default function MemberPortal({ user, onLogout }) {
       label: L("Paspor & Visa", "Passport & Visa"),
       icon: Plane,
       items: [
-        { icon: IdCard, label: t("member.passportNumber"), value: sensitive(passportValue), sensitive: true },
+        {
+          icon: IdCard,
+          label: t("member.passportNumber"),
+          value: sensitive(passportValue),
+          sensitive: true,
+        },
         {
           icon: CalendarDays,
           label: `${t("member.passportIssueDate")} → ${t("member.passportExpiryDate")}`,
@@ -601,9 +702,15 @@ export default function MemberPortal({ user, onLogout }) {
         {
           icon: BadgeCheck,
           label: t("member.visaType"),
-          value: catalogLabel(t, language, "visaTypes", profile?.visa_type) || notFilled,
+          value:
+            catalogLabel(t, language, "visaTypes", profile?.visa_type) ||
+            notFilled,
         },
-        { icon: ShieldCheck, label: t("member.visaStatus"), value: visaStatusLabel },
+        {
+          icon: ShieldCheck,
+          label: t("member.visaStatus"),
+          value: visaStatusLabel,
+        },
       ],
     },
     {
@@ -614,14 +721,30 @@ export default function MemberPortal({ user, onLogout }) {
         {
           icon: MapPin,
           label: t("member.city"),
-          value: [profile?.city?.name, profile?.country].filter(Boolean).join(", ") || notFilled,
+          value:
+            [profile?.city?.name, profile?.country]
+              .filter(Boolean)
+              .join(", ") || notFilled,
         },
-        { icon: Phone, label: t("member.phone"), value: profile?.phone || notFilled },
-        { icon: House, label: t("member.address"), value: profile?.address || notFilled, wide: true },
+        {
+          icon: Phone,
+          label: t("member.phone"),
+          value: profile?.phone || notFilled,
+        },
+        {
+          icon: House,
+          label: t("member.address"),
+          value: profile?.address || notFilled,
+          wide: true,
+        },
         {
           icon: Globe2,
           label: t("member.homeCoordinates"),
-          value: coordinateValue || (profile ? t("member.coordinatesProtected") : t("member.notMarked")),
+          value:
+            coordinateValue ||
+            (profile
+              ? t("member.coordinatesProtected")
+              : t("member.notMarked")),
           wide: true,
         },
       ],
@@ -631,17 +754,43 @@ export default function MemberPortal({ user, onLogout }) {
       label: L("Kontak darurat", "Emergency"),
       icon: HeartHandshake,
       items: [
-        { icon: UserRound, label: t("member.emergencyContactName"), value: profile?.emergency_contact_name || notFilled },
-        { icon: Phone, label: t("member.emergencyContactPhone"), value: profile?.emergency_contact_phone || notFilled },
-        { icon: House, label: t("member.emergencyContactAddress"), value: profile?.emergency_contact_address || notFilled, wide: true },
-        { icon: Sparkles, label: t("member.email"), value: user?.email || notFilled, wide: true },
+        {
+          icon: UserRound,
+          label: t("member.emergencyContactName"),
+          value: profile?.emergency_contact_name || notFilled,
+        },
+        {
+          icon: Phone,
+          label: t("member.emergencyContactPhone"),
+          value: profile?.emergency_contact_phone || notFilled,
+        },
+        {
+          icon: House,
+          label: t("member.emergencyContactAddress"),
+          value: profile?.emergency_contact_address || notFilled,
+          wide: true,
+        },
+        {
+          icon: Sparkles,
+          label: t("member.email"),
+          value: user?.email || notFilled,
+          wide: true,
+        },
       ],
     },
   ];
   const activeTab = infoTabs.find((tab) => tab.id === infoTab) ?? infoTabs[0];
   const documentItems = [
-    { type: "passport", label: L("Paspor RI", "Indonesian passport"), available: hasDocument.passport },
-    { type: "visa", label: L("Visa / izin tinggal", "Visa / residence permit"), available: hasDocument.visa },
+    {
+      type: "passport",
+      label: L("Paspor RI", "Indonesian passport"),
+      available: hasDocument.passport,
+    },
+    {
+      type: "visa",
+      label: L("Visa / izin tinggal", "Visa / residence permit"),
+      available: hasDocument.visa,
+    },
   ];
   const editSections = [
     { id: "identity", label: t("member.identitySection") },
@@ -660,8 +809,8 @@ export default function MemberPortal({ user, onLogout }) {
       ? getRequestErrorSummary(citiesError, t, "member.mapLoadError")
       : "";
   const mapLoading = selectedCategoryId
-      ? categoryCitiesQuery.isPending
-      : citiesLoading;
+    ? categoryCitiesQuery.isPending
+    : citiesLoading;
 
   // simpan perubahan lalu segarkan data profil yang tampil.
   const saveMutation = useMutation({
@@ -727,13 +876,43 @@ export default function MemberPortal({ user, onLogout }) {
     };
   }, [editOpen, saveMutation.isPending]);
 
-
-  function openEdit(sectionId) {
+  async function openEdit(sectionId) {
     setActionError("");
     setMessage("");
     setEditOpen(true);
     if (sectionId) {
       window.setTimeout(() => scrollToSection(sectionId), 120);
+    }
+    if (
+      !form.nik ||
+      !form.passport_number ||
+      !form.home_lat ||
+      !form.home_lng
+    ) {
+      try {
+        const response = await api.post("/my-profile/reveal"); // ganti ke api.get jika di routes/api.php memakai Route::get
+        const revealed = response.data?.data ?? response.data;
+        if (revealed) {
+          setFormDraft((current) => {
+            const base = current ?? formFromProfile(profile);
+            return {
+              ...base,
+              nik: revealed.nik ?? base.nik,
+              passport_number: revealed.passport_number ?? base.passport_number,
+              home_lat:
+                revealed.home_lat != null
+                  ? String(revealed.home_lat)
+                  : base.home_lat,
+              home_lng:
+                revealed.home_lng != null
+                  ? String(revealed.home_lng)
+                  : base.home_lng,
+            };
+          });
+        }
+      } catch {
+        // Abaikan jika endpoint reveal belum tersedia; fallback ke input manual di bawah
+      }
     }
   }
 
@@ -742,7 +921,10 @@ export default function MemberPortal({ user, onLogout }) {
     const body = formTopRef.current;
     const target = document.getElementById(`mp-section-${sectionId}`);
     if (!body || !target) return;
-    body.scrollTo({ top: Math.max(0, target.offsetTop - 12), behavior: "smooth" });
+    body.scrollTo({
+      top: Math.max(0, target.offsetTop - 12),
+      behavior: "smooth",
+    });
   }
 
   function closeEdit() {
@@ -791,8 +973,14 @@ export default function MemberPortal({ user, onLogout }) {
     });
     // Semua kolom wajib diisi
     REQUIRED_FIELDS.forEach(([name, labelKey]) => {
-      if (!String(form[name] ?? "").trim() && !check.fieldErrors[name]) {
-        check.fieldErrors[name] = t("validation.required", { field: t(labelKey) });
+      if (
+        !String(form[name] ?? "").trim() &&
+        !isFieldFilled(name) &&
+        !check.fieldErrors[name]
+      ) {
+        check.fieldErrors[name] = t("validation.required", {
+          field: t(labelKey),
+        });
         check.hasErrors = true;
       }
     });
@@ -802,17 +990,29 @@ export default function MemberPortal({ user, onLogout }) {
       check.fieldErrors.nik = t("validation.nikDigits");
       check.hasErrors = true;
     }
-    if (form.birth_date && form.birth_date >= todayDate && !check.fieldErrors.birth_date) {
+    if (
+      form.birth_date &&
+      form.birth_date >= todayDate &&
+      !check.fieldErrors.birth_date
+    ) {
       check.fieldErrors.birth_date = t("validation.birthDateBeforeToday");
       check.hasErrors = true;
     }
     // Dokumen wajib ada: sudah tersimpan atau dipilih sekarang
-    if (!hasDocument.passport && !files.passport && !check.fieldErrors.passport_document) {
-      check.fieldErrors.passport_document = t("validation.required", { field: t("member.passportDocument") });
+    if (
+      !hasDocument.passport &&
+      !files.passport &&
+      !check.fieldErrors.passport_document
+    ) {
+      check.fieldErrors.passport_document = t("validation.required", {
+        field: t("member.passportDocument"),
+      });
       check.hasErrors = true;
     }
     if (!hasDocument.visa && !files.visa && !check.fieldErrors.visa_document) {
-      check.fieldErrors.visa_document = t("validation.required", { field: t("member.visaDocument") });
+      check.fieldErrors.visa_document = t("validation.required", {
+        field: t("member.visaDocument"),
+      });
       check.hasErrors = true;
     }
     if (check.hasErrors) {
@@ -873,13 +1073,8 @@ export default function MemberPortal({ user, onLogout }) {
   }
 
   const profileLoadError = profileQuery.error
-    ? getRequestErrorSummary(
-        profileQuery.error,
-        t,
-        "member.profileLoadError",
-      )
+    ? getRequestErrorSummary(profileQuery.error, t, "member.profileLoadError")
     : "";
-
 
   const errorCount = Object.keys(fieldErrors).length;
 
@@ -895,7 +1090,10 @@ export default function MemberPortal({ user, onLogout }) {
         @media (prefers-reduced-motion: reduce) { .mp-rise, .mp-float, .mp-pop { animation: none; } }
       `}</style>
 
-      <div className="h-1 w-full bg-gradient-to-r from-rose-600 via-rose-500 to-white" aria-hidden="true" />
+      <div
+        className="h-1 w-full bg-gradient-to-r from-rose-600 via-rose-500 to-white"
+        aria-hidden="true"
+      />
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-3 sm:px-6 sm:py-3.5">
           <div className="flex min-w-0 items-center gap-3">
@@ -905,13 +1103,17 @@ export default function MemberPortal({ user, onLogout }) {
               className="h-10 w-10 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white sm:h-11 sm:w-11"
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-[#0b2b62]">{t("member.portal")}</p>
-              <p className="truncate text-xs text-slate-500">{t("member.profileAndDistribution")}</p>
+              <p className="truncate text-sm font-bold text-[#0b2b62]">
+                {t("member.portal")}
+              </p>
+              <p className="truncate text-xs text-slate-500">
+                {t("member.profileAndDistribution")}
+              </p>
             </div>
           </div>
           <div className="flex w-full items-center justify-between gap-2 border-t border-slate-100 pt-2.5 sm:w-auto sm:justify-end sm:gap-3 sm:border-0 sm:pt-0">
             <LanguageSwitcher />
-            <div className="hidden min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 shadow-sm sm:flex">
+            <div className="hidden min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-white py-1 pl-1 pr-3 shadow-sm sm:flex">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0b2b62] to-[#1f63c6] text-xs font-bold text-white">
                 {initials}
               </span>
@@ -922,7 +1124,7 @@ export default function MemberPortal({ user, onLogout }) {
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
+              className="inline-flex shrink-0 items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               {t("common.logout")}
@@ -934,9 +1136,16 @@ export default function MemberPortal({ user, onLogout }) {
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         <FeedbackBanner variant="error" message={profileLoadError} />
         {!profileQuery.isPending && profile === null && (
-          <FeedbackBanner variant="info" message={t("validation.profileNotFound")} />
+          <FeedbackBanner
+            variant="info"
+            message={t("validation.profileNotFound")}
+          />
         )}
-        <FeedbackBanner variant="success" message={message} onDismiss={() => setMessage("")} />
+        <FeedbackBanner
+          variant="success"
+          message={message}
+          onDismiss={() => setMessage("")}
+        />
 
         {/* HERO */}
         <section className="mp-rise relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0b2b62] via-[#14408d] to-[#1f63c6] p-6 text-white shadow-[0_20px_50px_rgba(11,43,98,0.25)] sm:p-8">
@@ -949,8 +1158,14 @@ export default function MemberPortal({ user, onLogout }) {
             }}
             aria-hidden="true"
           />
-          <span className="mp-float pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-[1px]" aria-hidden="true" />
-          <span className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-rose-400/20 blur-2xl" aria-hidden="true" />
+          <span
+            className="mp-float pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-[1px]"
+            aria-hidden="true"
+          />
+          <span
+            className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-rose-400/20 blur-2xl"
+            aria-hidden="true"
+          />
 
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-center gap-5">
@@ -974,22 +1189,33 @@ export default function MemberPortal({ user, onLogout }) {
                 </h1>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 ${
                       profile
                         ? "border-emerald-300/50 bg-emerald-400/20 text-emerald-50"
                         : "border-amber-300/50 bg-amber-400/20 text-amber-50"
                     }`}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                    {profile ? t("member.registeredActive") : t("member.profileIncomplete")}
+                    <span className="h-1.5 w-1.5 rounded-md bg-current" />
+                    {profile
+                      ? t("member.registeredActive")
+                      : t("member.profileIncomplete")}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/15 px-2.5 py-1">
                     <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                    {profile?.city?.name || selectedCity?.name || t("member.cityNotSelected")}
+                    {profile?.city?.name ||
+                      selectedCity?.name ||
+                      t("member.cityNotSelected")}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
-                    <CategoryIcon category={profile?.category ?? profile?.category_id} />
-                    {catalogLabel(t, language, "categories", profile?.category) || t("member.categoryNotSelected")}
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/15 px-2.5 py-1">
+                    <CategoryIcon
+                      category={profile?.category ?? profile?.category_id}
+                    />
+                    {catalogLabel(
+                      t,
+                      language,
+                      "categories",
+                      profile?.category,
+                    ) || t("member.categoryNotSelected")}
                   </span>
                 </div>
               </div>
@@ -999,16 +1225,28 @@ export default function MemberPortal({ user, onLogout }) {
               <div className="relative">
                 <ProgressRing value={completenessPercent} />
                 <span className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-xl font-bold">{completenessPercent}%</span>
-                  <span className="text-[10px] text-blue-100">{L("lengkap", "complete")}</span>
+                  <span className="text-xl font-bold">
+                    {completenessPercent}%
+                  </span>
+                  <span className="text-[10px] text-blue-100">
+                    {L("lengkap", "complete")}
+                  </span>
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold">{L("Kelengkapan profil", "Profile completeness")}</p>
+                <p className="text-sm font-semibold">
+                  {L("Kelengkapan profil", "Profile completeness")}
+                </p>
                 <p className="mt-0.5 max-w-[12rem] text-xs text-blue-100">
                   {missingItems.length
-                    ? L(`Masih ada ${missingItems.length} data yang perlu dilengkapi.`, `${missingItems.length} items still need your attention.`)
-                    : L("Mantap! Profil Anda sudah lengkap.", "Great! Your profile is complete.")}
+                    ? L(
+                        `Masih ada ${missingItems.length} data yang perlu dilengkapi.`,
+                        `${missingItems.length} items still need your attention.`,
+                      )
+                    : L(
+                        "Mantap! Profil Anda sudah lengkap.",
+                        "Great! Your profile is complete.",
+                      )}
                 </p>
                 <button
                   type="button"
@@ -1016,7 +1254,9 @@ export default function MemberPortal({ user, onLogout }) {
                   className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0b2b62] shadow-md transition hover:-translate-y-0.5 hover:bg-blue-50"
                 >
                   <Pencil className="h-4 w-4" aria-hidden="true" />
-                  {missingItems.length ? L("Lengkapi profil", "Complete profile") : t("member.editProfileLocation")}
+                  {missingItems.length
+                    ? L("Lengkapi profil", "Complete profile")
+                    : t("member.editProfileLocation")}
                 </button>
               </div>
             </div>
@@ -1025,30 +1265,43 @@ export default function MemberPortal({ user, onLogout }) {
 
         {/* STATISTIK CEPAT */}
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {quickStats.map(({ key, icon: Icon, label, value, hint, iconClass, valueClass }, index) => (
-            <article
-              key={key}
-              className="mp-rise group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:p-5"
-              style={{ animationDelay: `${80 + index * 70}ms` }}
-            >
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md transition group-hover:rotate-6 ${iconClass}`}>
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <p className="mt-3 text-xs font-medium text-slate-500">{label}</p>
-              <p className={`mt-0.5 text-2xl font-bold tracking-tight ${valueClass}`}>{value}</p>
-              <p className="mt-1 truncate text-xs text-slate-400">{hint}</p>
-            </article>
-          ))}
+          {quickStats.map(
+            (
+              { key, icon: Icon, label, value, hint, iconClass, valueClass },
+              index,
+            ) => (
+              <article
+                key={key}
+                className="mp-rise group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:p-5"
+                style={{ animationDelay: `${80 + index * 70}ms` }}
+              >
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md transition group-hover:rotate-6 ${iconClass}`}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="mt-3 text-xs font-medium text-slate-500">
+                  {label}
+                </p>
+                <p
+                  className={`mt-0.5 text-2xl font-bold tracking-tight ${valueClass}`}
+                >
+                  {value}
+                </p>
+                <p className="mt-1 truncate text-xs text-slate-400">{hint}</p>
+              </article>
+            ),
+          )}
         </section>
 
         {/* DATA YANG BELUM LENGKAP */}
         {missingItems.length > 0 && (
-          <section className="mp-rise flex flex-col gap-4 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white p-4 sm:flex-row sm:items-center sm:p-5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
+          <section className="mp-rise flex flex-col gap-4 rounded-xl border border-slate-200 border-l-4 border-l-[#0b2b62] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#0b2b62]">
               <CircleAlert className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-amber-900">
+              <p className="text-sm font-bold text-slate-900">
                 {L("Semua data wajib diisi", "All fields are required")}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1057,13 +1310,13 @@ export default function MemberPortal({ user, onLogout }) {
                     key={item.name}
                     type="button"
                     onClick={() => openEdit(item.section)}
-                    className="rounded-full border border-amber-200 bg-white px-2.5 py-1 text-xs font-medium text-amber-800 transition hover:border-amber-400 hover:bg-amber-100"
+                    className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-[#0b2b62] hover:bg-white hover:text-[#0b2b62]"
                   >
                     {item.label}
                   </button>
                 ))}
                 {missingItems.length > 6 && (
-                  <span className="rounded-full px-2 py-1 text-xs font-medium text-amber-700">
+                  <span className="rounded-md px-2 py-1 text-xs font-medium text-slate-500">
                     +{missingItems.length - 6} {L("lainnya", "more")}
                   </span>
                 )}
@@ -1072,7 +1325,7 @@ export default function MemberPortal({ user, onLogout }) {
             <button
               type="button"
               onClick={() => openEdit(missingItems[0]?.section)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0b2b62] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#14408d]"
             >
               {L("Lengkapi sekarang", "Complete now")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1082,24 +1335,38 @@ export default function MemberPortal({ user, onLogout }) {
 
         <section className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           {/* INFORMASI SAYA (TAB) */}
-          <article className="mp-rise flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7" style={{ animationDelay: "120ms" }}>
+          <article
+            className="mp-rise flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7"
+            style={{ animationDelay: "120ms" }}
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold">{L("Informasi saya", "My information")}</h2>
-                <p className="text-sm text-slate-500">{t("member.onlyOwnProfile")}</p>
+                <h2 className="text-lg font-bold">
+                  {L("Informasi saya", "My information")}
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setShowSensitive((current) => !current)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-[#0b2b62] hover:text-[#0b2b62]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-[#0b2b62] hover:text-[#0b2b62]"
                 aria-pressed={showSensitive}
               >
-                {showSensitive ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
-                {showSensitive ? L("Sembunyikan NIK/paspor", "Hide NIK/passport") : L("Tampilkan NIK/paspor", "Show NIK/passport")}
+                {showSensitive ? (
+                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {showSensitive
+                  ? L("Sembunyikan NIK/paspor", "Hide NIK/passport")
+                  : L("Tampilkan NIK/paspor", "Show NIK/passport")}
               </button>
             </div>
 
-            <div role="tablist" aria-label={L("Informasi saya", "My information")} className="mt-5 flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1">
+            <div
+              role="tablist"
+              aria-label={L("Informasi saya", "My information")}
+              className="mt-5 flex gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1"
+            >
               {infoTabs.map(({ id, label, icon: Icon }) => {
                 const active = activeTab.id === id;
                 return (
@@ -1109,7 +1376,7 @@ export default function MemberPortal({ user, onLogout }) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setInfoTab(id)}
-                    className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+                    className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition sm:text-sm ${
                       active
                         ? "bg-white text-[#0b2b62] shadow-sm"
                         : "text-slate-500 hover:text-slate-800"
@@ -1122,7 +1389,11 @@ export default function MemberPortal({ user, onLogout }) {
               })}
             </div>
 
-            <div key={activeTab.id} role="tabpanel" className="mp-pop mt-4 grid flex-1 content-start gap-3 sm:grid-cols-2">
+            <div
+              key={activeTab.id}
+              role="tabpanel"
+              className="mp-pop mt-4 grid flex-1 content-start gap-3 sm:grid-cols-2"
+            >
               {activeTab.items.map((item) => (
                 <InfoItem
                   key={item.label}
@@ -1135,8 +1406,12 @@ export default function MemberPortal({ user, onLogout }) {
             </div>
             <button
               type="button"
-              onClick={() => openEdit(activeTab.id === "residence" ? "passport" : activeTab.id)}
-              className="mt-5 inline-flex items-center gap-1.5 self-start pt-1 text-sm font-semibold text-[#14408d] hover:underline"
+              onClick={() =>
+                openEdit(
+                  activeTab.id === "residence" ? "passport" : activeTab.id,
+                )
+              }
+              className="mt-5 inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0b2b62] shadow-sm transition hover:border-[#0b2b62] hover:bg-slate-50"
             >
               <Pencil className="h-4 w-4" aria-hidden="true" />
               {L("Ubah data di bagian ini", "Edit this section")}
@@ -1144,25 +1419,40 @@ export default function MemberPortal({ user, onLogout }) {
           </article>
 
           {/* VISA & DOKUMEN */}
-          <article className="mp-rise flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5" style={{ animationDelay: "180ms" }}>
+          <article
+            className="mp-rise flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5"
+            style={{ animationDelay: "180ms" }}
+          >
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-lg font-bold">{t("member.visaValidityTitle")}</h2>
-              <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${statusToneClass}`}>
-                {visaStatusLabel}
-              </span>
+              <h2 className="text-lg font-bold">
+                {t("member.visaValidityTitle")}
+              </h2>
             </div>
 
-            <div className={`relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-lg ${visaHeroClass}`}>
-              <Plane className="mp-float pointer-events-none absolute -right-3 top-3 h-24 w-24 rotate-12 text-white/15" aria-hidden="true" />
-              <p className="relative text-sm font-medium text-white/85">{t("member.remainingValidity")}</p>
-              <p className="relative mt-1 text-3xl font-bold tracking-tight">{daysRemaining}</p>
+            <div
+              className={`relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-lg ${visaHeroClass}`}
+            >
+              <Plane
+                className="mp-float pointer-events-none absolute -right-3 top-3 h-24 w-24 rotate-12 text-white/15"
+                aria-hidden="true"
+              />
+              <p className="relative text-sm font-medium text-white/85">
+                {t("member.remainingValidity")}
+              </p>
+              <p className="relative mt-1 text-3xl font-bold tracking-tight">
+                {daysRemaining}
+              </p>
               <p className="relative mt-1 text-xs text-white/80">
-                {catalogLabel(t, language, "visaTypes", profile?.visa_type) || t("member.visaType")}
+                {catalogLabel(t, language, "visaTypes", profile?.visa_type) ||
+                  t("member.visaType")}
               </p>
               {visaTimeline != null && (
                 <div className="relative mt-5">
                   <div className="relative h-2 rounded-full bg-white/25">
-                    <div className="h-full rounded-full bg-white transition-all duration-700" style={{ width: `${visaTimeline}%` }} />
+                    <div
+                      className="h-full rounded-full bg-white transition-all duration-700"
+                      style={{ width: `${visaTimeline}%` }}
+                    />
                     <span
                       className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-white/30 shadow"
                       style={{ left: `${visaTimeline}%` }}
@@ -1171,7 +1461,9 @@ export default function MemberPortal({ user, onLogout }) {
                   </div>
                   <div className="mt-2 flex justify-between text-[11px] text-white/85">
                     <span>{displayDate(profile?.visa_start_date)}</span>
-                    <span className="font-semibold">{L("Hari ini", "Today")}</span>
+                    <span className="font-semibold">
+                      {L("Hari ini", "Today")}
+                    </span>
                     <span>{displayDate(profile?.visa_end_date)}</span>
                   </div>
                 </div>
@@ -1179,13 +1471,19 @@ export default function MemberPortal({ user, onLogout }) {
             </div>
 
             <p className="mt-4 flex gap-2 rounded-2xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
-              <ShieldCheck className={`mt-0.5 h-4 w-4 shrink-0 ${toneText}`} aria-hidden="true" />
+              <ShieldCheck
+                className={`mt-0.5 h-4 w-4 shrink-0 ${toneText}`}
+                aria-hidden="true"
+              />
               {visaTip}
             </p>
 
             <div className="mt-5">
               <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-                <FileText className="h-4 w-4 text-[#14408d]" aria-hidden="true" />
+                <FileText
+                  className="h-4 w-4 text-[#14408d]"
+                  aria-hidden="true"
+                />
                 {L("Dokumen saya", "My documents")}
               </h3>
               <ul className="mt-3 space-y-2.5">
@@ -1193,17 +1491,34 @@ export default function MemberPortal({ user, onLogout }) {
                   <li
                     key={type}
                     className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition ${
-                      available ? "border-emerald-100 bg-emerald-50/50" : "border-dashed border-amber-300 bg-amber-50/40"
+                      available
+                        ? "border-emerald-100 bg-emerald-50/50"
+                        : "border-dashed border-amber-300 bg-amber-50/40"
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-3">
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${available ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-600"}`}>
-                        {available ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${available ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-600"}`}
+                      >
+                        {available ? (
+                          <CheckCircle2
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Upload className="h-4 w-4" aria-hidden="true" />
+                        )}
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-slate-800">{label}</span>
-                        <span className={`block text-[11px] ${available ? "text-emerald-700" : "text-amber-700"}`}>
-                          {available ? L("Sudah diunggah", "Uploaded") : L("Wajib diunggah", "Upload required")}
+                        <span className="block truncate text-sm font-semibold text-slate-800">
+                          {label}
+                        </span>
+                        <span
+                          className={`block text-[11px] ${available ? "text-emerald-700" : "text-amber-700"}`}
+                        >
+                          {available
+                            ? L("Sudah diunggah", "Uploaded")
+                            : L("Wajib diunggah", "Upload required")}
                         </span>
                       </span>
                     </span>
@@ -1216,9 +1531,15 @@ export default function MemberPortal({ user, onLogout }) {
                         className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60"
                       >
                         {downloadingType === type ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          <Loader2
+                            className="h-3.5 w-3.5 animate-spin"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Download
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                         )}
                         {L("Unduh", "Download")}
                       </button>
@@ -1237,22 +1558,32 @@ export default function MemberPortal({ user, onLogout }) {
               </ul>
             </div>
             <p className="mt-auto flex gap-2 pt-4 text-xs leading-relaxed text-slate-500">
-              <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <LockKeyhole
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
               {t("member.visaRenewalReminder")}
             </p>
           </article>
         </section>
 
         {/* PETA SEBARAN */}
-        <section className="mp-rise rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6" style={{ animationDelay: "220ms" }}>
+        <section
+          className="mp-rise rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"
+          style={{ animationDelay: "220ms" }}
+        >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0b2b62] to-[#1f63c6] text-white shadow-md">
                 <Globe2 className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-lg font-bold">{t("member.aggregateMapTitle")}</h2>
-                <p className="mt-0.5 text-sm text-slate-500">{t("member.aggregateMapDescription")}</p>
+                <h2 className="text-lg font-bold">
+                  {t("member.aggregateMapTitle")}
+                </h2>
+                <p className="mt-0.5 text-sm text-slate-500">
+                  {t("member.aggregateMapDescription")}
+                </p>
               </div>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -1270,43 +1601,62 @@ export default function MemberPortal({ user, onLogout }) {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
               </label>
             </div>
           </div>
 
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("member.filterCategory")}>
-            {[{ id: "", name: t("member.allCategories") }, ...categories].map((category) => {
-              const active = String(selectedCategoryId) === String(category.id);
-              return (
-                <button
-                  key={category.id || "all"}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setSelectedCategoryId(String(category.id));
-                    setSelectedCityId("");
-                  }}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? "border-[#0b2b62] bg-[#0b2b62] text-white shadow-sm"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-[#0b2b62] hover:text-[#0b2b62]"
-                  }`}
-                >
-                  <CategoryIcon category={category.id ? category : "all"} />
-                  {category.id ? catalogLabel(t, language, "categories", category) : category.name}
-                </button>
-              );
-            })}
+          <div
+            className="mt-4 flex gap-2 overflow-x-auto pb-1"
+            role="group"
+            aria-label={t("member.filterCategory")}
+          >
+            {[{ id: "", name: t("member.allCategories") }, ...categories].map(
+              (category) => {
+                const active =
+                  String(selectedCategoryId) === String(category.id);
+                return (
+                  <button
+                    key={category.id || "all"}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSelectedCategoryId(String(category.id));
+                      setSelectedCityId("");
+                    }}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? "border-[#0b2b62] bg-[#0b2b62] text-white shadow-sm"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-[#0b2b62] hover:text-[#0b2b62]"
+                    }`}
+                  >
+                    <CategoryIcon category={category.id ? category : "all"} />
+                    {category.id
+                      ? catalogLabel(t, language, "categories", category)
+                      : category.name}
+                  </button>
+                );
+              },
+            )}
           </div>
 
-          <FeedbackBanner variant="error" message={mapLoadError} className="mt-4" />
+          <FeedbackBanner
+            variant="error"
+            message={mapLoadError}
+            className="mt-4"
+          />
           <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="relative self-start overflow-hidden rounded-2xl ring-1 ring-slate-200 lg:col-span-8">
               <div className="h-[460px]">
                 {mapLoading ? (
                   <div className="flex h-full items-center justify-center bg-slate-100 text-sm text-slate-500">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="mr-2 h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
                     {t("common.loading")}
                   </div>
                 ) : mapCities.length ? (
@@ -1323,54 +1673,84 @@ export default function MemberPortal({ user, onLogout }) {
                 )}
               </div>
               <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg border border-white/80 bg-white/95 px-2.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm">
-                <MapPin className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
+                <MapPin
+                  className="h-3.5 w-3.5 text-blue-700"
+                  aria-hidden="true"
+                />
                 {t("member.aggregateMapLegend")}
               </span>
             </div>
             <aside className="flex flex-col gap-4 lg:col-span-4">
               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b2b62] to-[#1f63c6] p-5 text-white shadow-lg">
-                <Users className="pointer-events-none absolute -bottom-4 -right-4 h-28 w-28 text-white/10" aria-hidden="true" />
+                <Users
+                  className="pointer-events-none absolute -bottom-4 -right-4 h-28 w-28 text-white/10"
+                  aria-hidden="true"
+                />
                 <p className="text-xs font-medium uppercase tracking-wider text-blue-100">
                   {t("member.selectedRegionStatistics")}
                 </p>
-                <p className="mt-2 text-xl font-bold">{mapCity?.name || t("member.cityNotSelected")}</p>
+                <p className="mt-2 text-xl font-bold">
+                  {mapCity?.name || t("member.cityNotSelected")}
+                </p>
                 <p className="text-sm text-blue-100">
-                  {mapCity?.province || profile?.country || t("member.countryNotAvailable")}
+                  {mapCity?.province ||
+                    profile?.country ||
+                    t("member.countryNotAvailable")}
                 </p>
                 <p className="mt-4 text-5xl font-bold tracking-tight">
-                  {Number(mapCity?.wni_count || 0).toLocaleString(language === "id" ? "id-ID" : "en-US")}
+                  {Number(mapCity?.wni_count || 0).toLocaleString(
+                    language === "id" ? "id-ID" : "en-US",
+                  )}
                 </p>
                 <p className="text-sm text-blue-100">
                   {t("member.totalWniRecorded")} · {t("member.people")}
                 </p>
               </div>
-              <ul className="space-y-1.5 rounded-3xl border border-slate-200 bg-slate-50/70 p-3">
+              <ul className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
                 {[...mapCities]
-                  .sort((a, b) => Number(b.wni_count || 0) - Number(a.wni_count || 0))
+                  .sort(
+                    (a, b) =>
+                      Number(b.wni_count || 0) - Number(a.wni_count || 0),
+                  )
                   .slice(0, 4)
                   .map((city, index) => {
-                    const max = Math.max(1, ...mapCities.map((item) => Number(item.wni_count || 0)));
+                    const max = Math.max(
+                      1,
+                      ...mapCities.map((item) => Number(item.wni_count || 0)),
+                    );
                     const active = String(city.id) === String(activeCityId);
                     return (
                       <li key={city.id}>
                         <button
                           type="button"
                           onClick={() => setSelectedCityId(String(city.id))}
-                          className={`w-full rounded-2xl px-3 py-2 text-left transition ${active ? "bg-white shadow-sm ring-1 ring-blue-100" : "hover:bg-white"}`}
+                          className={`w-full rounded-lg px-3 py-2 text-left transition ${
+                            active
+                              ? "border border-slate-200 bg-white shadow-2xs"
+                              : "border border-transparent hover:bg-white/80"
+                          }`}
                         >
-                          <span className="flex items-center justify-between text-sm">
-                            <span className="font-semibold text-slate-700">
-                              <span className="mr-2 text-xs text-slate-400">#{index + 1}</span>
+                          <span className="flex items-center justify-between text-xs sm:text-sm">
+                            <span className="font-semibold text-slate-800">
+                              <span className="mr-2 text-xs font-medium text-slate-400">
+                                #{index + 1}
+                              </span>
                               {city.name}
                             </span>
                             <span className="font-bold text-[#0b2b62]">
-                              {Number(city.wni_count || 0).toLocaleString(language === "id" ? "id-ID" : "en-US")}
+                              {Number(city.wni_count || 0).toLocaleString(
+                                language === "id" ? "id-ID" : "en-US",
+                              )}
                             </span>
                           </span>
-                          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-200">
+                          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-200/80">
                             <span
-                              className="block h-full rounded-full bg-gradient-to-r from-rose-500 to-[#1f63c6]"
-                              style={{ width: `${(Number(city.wni_count || 0) / max) * 100}%` }}
+                              className={`block h-full rounded-full transition-all duration-300 ${
+                                active ? "bg-[#0b2b62]" : "bg-[#0b2b62]/65"
+                              }`}
+                              style={{
+                                width: `${(Number(city.wni_count || 0) / max) * 100}%`,
+                              }}
                             />
                           </span>
                         </button>
@@ -1379,7 +1759,10 @@ export default function MemberPortal({ user, onLogout }) {
                   })}
               </ul>
               <p className="flex gap-2 text-xs leading-relaxed text-slate-500">
-                <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <LockKeyhole
+                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+                  aria-hidden="true"
+                />
                 {t("member.aggregateMapPrivacy")}
               </p>
             </aside>
@@ -1393,17 +1776,17 @@ export default function MemberPortal({ user, onLogout }) {
               role="dialog"
               aria-modal="true"
               aria-labelledby="member-edit-dialog-title"
-              className="mp-pop flex max-h-[calc(100vh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl sm:max-h-[calc(100vh-2.5rem)]"
+              className="mp-pop flex max-h-[calc(100vh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:max-h-[calc(100vh-2.5rem)]"
             >
-              <div className="relative border-b border-slate-200 bg-gradient-to-r from-[#0b2b62] to-[#1f63c6] px-5 py-4 text-white sm:px-6">
+              <div className="relative border-b border-slate-200 bg-[#0b2b62] px-5 py-4 text-white sm:px-6">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 id="member-edit-dialog-title" className="text-lg font-bold">
+                    <h2
+                      id="member-edit-dialog-title"
+                      className="text-lg font-bold"
+                    >
                       {t("member.editProfileLocation")}
                     </h2>
-                    <p className="mt-0.5 text-sm text-blue-100">
-                      {L("Kolom bertanda * wajib diisi.", "Fields marked * are required.")}
-                    </p>
                   </div>
                   <button
                     type="button"
@@ -1417,20 +1800,33 @@ export default function MemberPortal({ user, onLogout }) {
                 </div>
                 <div className="mt-3">
                   <div className="flex justify-between text-xs text-blue-100">
-                    <span>{L(`${filledInForm} dari ${totalChecks} data terisi`, `${filledInForm} of ${totalChecks} filled`)}</span>
-                    <span className="font-semibold text-white">{formPercent}%</span>
+                    <span>
+                      {L(
+                        `${filledInForm} dari ${totalChecks} data terisi`,
+                        `${filledInForm} of ${totalChecks} filled`,
+                      )}
+                    </span>
+                    <span className="font-semibold text-white">
+                      {formPercent}%
+                    </span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/20">
-                    <div className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-white transition-all duration-500" style={{ width: `${formPercent}%` }} />
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-white transition-all duration-500"
+                      style={{ width: `${formPercent}%` }}
+                    />
                   </div>
                 </div>
-                <nav className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5" aria-label={L("Bagian formulir", "Form sections")}>
+                <nav
+                  className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  aria-label={L("Bagian formulir", "Form sections")}
+                >
                   {editSections.map((section, index) => (
                     <button
                       key={section.id}
                       type="button"
                       onClick={() => scrollToSection(section.id)}
-                      className="whitespace-nowrap rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white transition hover:bg-white/25"
+                      className="whitespace-nowrap rounded-lg bg-white/15 px-3 py-1 text-xs font-medium text-white transition hover:bg-white/25"
                     >
                       {index + 1}. {stripNumber(section.label)}
                     </button>
@@ -1438,7 +1834,10 @@ export default function MemberPortal({ user, onLogout }) {
                 </nav>
               </div>
 
-              <div ref={formTopRef} className="relative min-h-0 flex-1 overflow-y-auto bg-slate-50 p-3 sm:p-5">
+              <div
+                ref={formTopRef}
+                className="relative min-h-0 flex-1 overflow-y-auto bg-slate-50 p-3 sm:p-5"
+              >
                 <div>
                   <FeedbackBanner
                     variant="error"
@@ -1452,37 +1851,107 @@ export default function MemberPortal({ user, onLogout }) {
                   />
                 </div>
                 {profileQuery.isPending ? (
-                  <p role="status" className="py-10 text-center text-sm text-slate-500">
+                  <p
+                    role="status"
+                    className="py-10 text-center text-sm text-slate-500"
+                  >
                     {t("member.profileLoading")}
                   </p>
                 ) : (
-                  <form id="member-edit-form" onSubmit={handleSubmit} noValidate className="space-y-5">
-                    <section id="mp-section-identity" className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5">
-                      <EditSectionTitle number={1} icon={UserRound} title={t("member.identitySection")} color="bg-gradient-to-br from-[#0b2b62] to-[#1f63c6]" />
-                      <FormField label={t("member.name")} value={displayName} onChange={() => {}} readOnly />
-                      <FormField label={t("member.email")} value={user?.email} onChange={() => {}} type="email" readOnly />
+                  <form
+                    id="member-edit-form"
+                    onSubmit={handleSubmit}
+                    noValidate
+                    className="space-y-5"
+                  >
+                    <section
+                      id="mp-section-identity"
+                      className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5"
+                    >
+                      <EditSectionTitle
+                        number={1}
+                        icon={UserRound}
+                        title={t("member.identitySection")}
+                        color="bg-gradient-to-br from-[#0b2b62] to-[#1f63c6]"
+                      />
+                      <FormField
+                        label={t("member.name")}
+                        value={displayName}
+                        onChange={() => {}}
+                        readOnly
+                      />
+                      <FormField
+                        label={t("member.email")}
+                        value={user?.email}
+                        onChange={() => {}}
+                        type="email"
+                        readOnly
+                      />
                       <MemberFormField
                         form={form}
                         onChange={change}
                         label={t("member.nik")}
                         name="nik"
                         maxLength={16}
-                        placeholder={L("Wajib 16 digit angka", "Required, 16 digits")}
+                        required={!isFieldFilled("nik")}
+                        placeholder={L(
+                          isFieldFilled("nik"),
+                          "Wajib 16 digit angka",
+                          "Required, 16 digits",
+                        )}
                         error={fieldErrors.nik}
                       />
-                      <MemberFormField form={form} onChange={change} label={t("member.birthPlace")} name="birth_place" error={fieldErrors.birth_place} />
-                      <MemberFormField form={form} onChange={change} label={t("member.birthDate")} name="birth_date" type="date" max={todayDate} error={fieldErrors.birth_date} />
-                      <FormField label={t("member.gender")} name="gender" required error={fieldErrors.gender}>
-                        <select name="gender" value={form.gender || ""} onChange={change} required className={selectClass(fieldErrors.gender)}>
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.birthPlace")}
+                        name="birth_place"
+                        error={fieldErrors.birth_place}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.birthDate")}
+                        name="birth_date"
+                        type="date"
+                        max={todayDate}
+                        error={fieldErrors.birth_date}
+                      />
+                      <FormField
+                        label={t("member.gender")}
+                        name="gender"
+                        required
+                        error={fieldErrors.gender}
+                      >
+                        <select
+                          name="gender"
+                          value={form.gender || ""}
+                          onChange={change}
+                          required
+                          className={selectClass(fieldErrors.gender)}
+                        >
                           <option value="" disabled hidden>
                             {L("Pilih jenis kelamin", "Select gender")}
                           </option>
-                          <option value="Perempuan">{t("member.female")}</option>
+                          <option value="Perempuan">
+                            {t("member.female")}
+                          </option>
                           <option value="Laki-laki">{t("member.male")}</option>
                         </select>
                       </FormField>
-                      <FormField label={t("member.city")} name="city_id" required error={fieldErrors.city_id}>
-                        <select name="city_id" value={form.city_id} onChange={change} required className={selectClass(fieldErrors.city_id)}>
+                      <FormField
+                        label={t("member.city")}
+                        name="city_id"
+                        required
+                        error={fieldErrors.city_id}
+                      >
+                        <select
+                          name="city_id"
+                          value={form.city_id}
+                          onChange={change}
+                          required
+                          className={selectClass(fieldErrors.city_id)}
+                        >
                           {cities.map((city) => (
                             <option key={city.id} value={city.id}>
                               {city.name}
@@ -1490,8 +1959,19 @@ export default function MemberPortal({ user, onLogout }) {
                           ))}
                         </select>
                       </FormField>
-                      <FormField label={t("member.category")} name="category_id" required error={fieldErrors.category_id}>
-                        <select name="category_id" value={form.category_id} onChange={change} required className={selectClass(fieldErrors.category_id)}>
+                      <FormField
+                        label={t("member.category")}
+                        name="category_id"
+                        required
+                        error={fieldErrors.category_id}
+                      >
+                        <select
+                          name="category_id"
+                          value={form.category_id}
+                          onChange={change}
+                          required
+                          className={selectClass(fieldErrors.category_id)}
+                        >
                           {categories.map((item) => (
                             <option key={item.id} value={item.id}>
                               {catalogLabel(t, language, "categories", item)}
@@ -1501,11 +1981,36 @@ export default function MemberPortal({ user, onLogout }) {
                       </FormField>
                     </section>
 
-                    <section id="mp-section-passport" className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5">
-                      <EditSectionTitle number={2} icon={Plane} title={t("member.passportVisaSection")} color="bg-gradient-to-br from-sky-500 to-blue-700" />
-                      <MemberFormField form={form} onChange={change} label={t("member.passportNumber")} name="passport_number" error={fieldErrors.passport_number} />
-                      <FormField label={t("member.visaType")} name="visa_type_id" required error={fieldErrors.visa_type_id}>
-                        <select name="visa_type_id" value={form.visa_type_id} onChange={change} required className={selectClass(fieldErrors.visa_type_id)}>
+                    <section
+                      id="mp-section-passport"
+                      className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5"
+                    >
+                      <EditSectionTitle
+                        number={2}
+                        icon={Plane}
+                        title={t("member.passportVisaSection")}
+                        color="bg-gradient-to-br from-sky-500 to-blue-700"
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.passportNumber")}
+                        name="passport_number"
+                        error={fieldErrors.passport_number}
+                      />
+                      <FormField
+                        label={t("member.visaType")}
+                        name="visa_type_id"
+                        required
+                        error={fieldErrors.visa_type_id}
+                      >
+                        <select
+                          name="visa_type_id"
+                          value={form.visa_type_id}
+                          onChange={change}
+                          required
+                          className={selectClass(fieldErrors.visa_type_id)}
+                        >
                           <option value="" disabled hidden>
                             {t("auth.selectVisa")}
                           </option>
@@ -1516,16 +2021,75 @@ export default function MemberPortal({ user, onLogout }) {
                           ))}
                         </select>
                       </FormField>
-                      <MemberFormField form={form} onChange={change} label={t("member.passportIssueDate")} name="passport_issue_date" type="date" max={todayDate} error={fieldErrors.passport_issue_date} />
-                      <MemberFormField form={form} onChange={change} label={t("member.passportExpiryDate")} name="passport_expiry_date" type="date" error={fieldErrors.passport_expiry_date} />
-                      <MemberFormField form={form} onChange={change} label={t("member.visaStart")} name="visa_start_date" type="date" error={fieldErrors.visa_start_date} />
-                      <MemberFormField form={form} onChange={change} label={t("member.visaEnd")} name="visa_end_date" type="date" error={fieldErrors.visa_end_date} />
-                      <MemberFormField form={form} onChange={change} label={t("member.country")} name="country" error={fieldErrors.country} />
-                      <MemberFormField form={form} onChange={change} label={t("member.phone")} name="phone" placeholder="+86 138 0013 8000" error={fieldErrors.phone} />
-                      <MemberFormField form={form} onChange={change} label={t("member.institution")} name="institution" error={fieldErrors.institution} />
-                      <MemberFormField form={form} onChange={change} label={t("member.occupation")} name="occupation" error={fieldErrors.occupation} />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.passportIssueDate")}
+                        name="passport_issue_date"
+                        type="date"
+                        max={todayDate}
+                        error={fieldErrors.passport_issue_date}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.passportExpiryDate")}
+                        name="passport_expiry_date"
+                        type="date"
+                        error={fieldErrors.passport_expiry_date}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.visaStart")}
+                        name="visa_start_date"
+                        type="date"
+                        error={fieldErrors.visa_start_date}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.visaEnd")}
+                        name="visa_end_date"
+                        type="date"
+                        error={fieldErrors.visa_end_date}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.country")}
+                        name="country"
+                        error={fieldErrors.country}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.phone")}
+                        name="phone"
+                        placeholder="+86 138 0013 8000"
+                        error={fieldErrors.phone}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.institution")}
+                        name="institution"
+                        error={fieldErrors.institution}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.occupation")}
+                        name="occupation"
+                        error={fieldErrors.occupation}
+                      />
                       <div className="sm:col-span-2">
-                        <FormField label={t("member.address")} name="address" required error={fieldErrors.address}>
+                        <FormField
+                          label={t("member.address")}
+                          name="address"
+                          required
+                          error={fieldErrors.address}
+                        >
                           <textarea
                             name="address"
                             value={form.address || ""}
@@ -1538,17 +2102,52 @@ export default function MemberPortal({ user, onLogout }) {
                       </div>
                     </section>
 
-                    <section id="mp-section-emergency" className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5">
-                      <EditSectionTitle number={3} icon={HeartHandshake} title={t("member.emergencySection")} color="bg-gradient-to-br from-rose-400 to-rose-600" />
-                      <MemberFormField form={form} onChange={change} label={t("member.emergencyContactName")} name="emergency_contact_name" error={fieldErrors.emergency_contact_name} />
-                      <MemberFormField form={form} onChange={change} label={t("member.emergencyContactPhone")} name="emergency_contact_phone" placeholder="+62 812-3456-7890" error={fieldErrors.emergency_contact_phone} />
+                    <section
+                      id="mp-section-emergency"
+                      className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5"
+                    >
+                      <EditSectionTitle
+                        number={3}
+                        icon={HeartHandshake}
+                        title={t("member.emergencySection")}
+                        color="bg-gradient-to-br from-rose-400 to-rose-600"
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.emergencyContactName")}
+                        name="emergency_contact_name"
+                        error={fieldErrors.emergency_contact_name}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.emergencyContactPhone")}
+                        name="emergency_contact_phone"
+                        placeholder="+62 812-3456-7890"
+                        error={fieldErrors.emergency_contact_phone}
+                      />
                       <div className="sm:col-span-2">
-                        <MemberFormField form={form} onChange={change} label={t("member.emergencyContactAddress")} name="emergency_contact_address" error={fieldErrors.emergency_contact_address} />
+                        <MemberFormField
+                          form={form}
+                          onChange={change}
+                          label={t("member.emergencyContactAddress")}
+                          name="emergency_contact_address"
+                          error={fieldErrors.emergency_contact_address}
+                        />
                       </div>
                     </section>
 
-                    <section id="mp-section-documents" className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5">
-                      <EditSectionTitle number={4} icon={FileText} title={t("member.documentsSection")} color="bg-gradient-to-br from-violet-500 to-indigo-600" />
+                    <section
+                      id="mp-section-documents"
+                      className="grid scroll-mt-4 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5"
+                    >
+                      <EditSectionTitle
+                        number={4}
+                        icon={FileText}
+                        title={t("member.documentsSection")}
+                        color="bg-[#0b2b62]"
+                      />
                       {[
                         ["passport", "passport_document", "passportDocument"],
                         ["visa", "visa_document", "visaDocument"],
@@ -1557,15 +2156,15 @@ export default function MemberPortal({ user, onLogout }) {
                         const saved = hasDocument[type];
                         const picked = files[type];
                         return (
-                          <div key={type}>
+                          <div key={type} className="flex flex-col">
                             <label
-                              className={`flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed p-5 text-center transition ${
+                              className={`flex flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 text-center transition ${
                                 docError
                                   ? "border-rose-400 bg-rose-50/50"
                                   : picked
                                     ? "border-[#1f63c6] bg-blue-50/60"
                                     : saved
-                                      ? "border-emerald-300 bg-emerald-50/40 hover:border-emerald-400"
+                                      ? "border-slate-300 bg-slate-50 hover:border-slate-400 hover:bg-slate-100/70"
                                       : "border-slate-300 bg-slate-50 hover:border-[#0b2b62] hover:bg-blue-50/40"
                               }`}
                             >
@@ -1575,8 +2174,12 @@ export default function MemberPortal({ user, onLogout }) {
                                 accept=".pdf,.jpg,.jpeg,.png"
                                 className="sr-only"
                                 onChange={(event) => {
-                                  const selected = event.target.files?.[0] || null;
-                                  setFiles((current) => ({ ...current, [type]: selected }));
+                                  const selected =
+                                    event.target.files?.[0] || null;
+                                  setFiles((current) => ({
+                                    ...current,
+                                    [type]: selected,
+                                  }));
                                   setFieldErrors((current) => {
                                     if (!current[inputName]) return current;
                                     const next = { ...current };
@@ -1585,23 +2188,51 @@ export default function MemberPortal({ user, onLogout }) {
                                   });
                                 }}
                               />
-                              <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${saved && !picked ? "bg-emerald-100 text-emerald-700" : "bg-white text-[#0b2b62] shadow-sm"}`}>
-                                {saved && !picked ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <Upload className="h-5 w-5" aria-hidden="true" />}
+                              <span
+                                className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                                  saved && !picked
+                                    ? "bg-slate-200/80 text-slate-600"
+                                    : "bg-white text-[#0b2b62] shadow-sm"
+                                }`}
+                              >
+                                {saved && !picked ? (
+                                  <CheckCircle2
+                                    className="h-5 w-5"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Upload
+                                    className="h-5 w-5"
+                                    aria-hidden="true"
+                                  />
+                                )}
                               </span>
                               <span className="mt-2 text-sm font-semibold text-slate-800">
-                                {t(`member.${labelKey}`)} <span className="text-rose-600">*</span>
+                                {t(`member.${labelKey}`)}{" "}
+                                <span className="text-rose-600">*</span>
                               </span>
                               <span className="mt-1 max-w-full truncate text-xs text-slate-500">
                                 {picked
                                   ? picked.name
                                   : saved
-                                    ? L("Sudah tersimpan · klik untuk mengganti", "Saved · click to replace")
-                                    : L("Klik untuk memilih berkas", "Click to choose a file")}
+                                    ? L(
+                                        "Sudah tersimpan · klik untuk mengganti",
+                                        "Saved · click to replace",
+                                      )
+                                    : L(
+                                        "Klik untuk memilih berkas",
+                                        "Click to choose a file",
+                                      )}
                               </span>
-                              <span className="mt-1 text-[10px] text-slate-400">PDF, JPG, PNG · maks 5 MB</span>
+                              <span className="mt-1 text-[10px] text-slate-400">
+                                PDF, JPG, PNG · maks 5 MB
+                              </span>
                             </label>
                             {docError && (
-                              <p role="alert" className="mt-1 text-xs font-medium text-rose-600">
+                              <p
+                                role="alert"
+                                className="mt-1 text-xs font-medium text-rose-600"
+                              >
                                 {docError}
                               </p>
                             )}
@@ -1610,14 +2241,22 @@ export default function MemberPortal({ user, onLogout }) {
                                 type="button"
                                 disabled={downloadingType === type}
                                 onClick={() => downloadDocument(type)}
-                                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b2b62] hover:underline disabled:opacity-60"
+                                className="mt-2 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-[#0b2b62] hover:underline disabled:opacity-60"
                               >
                                 {downloadingType === type ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                                  <Loader2
+                                    className="h-3.5 w-3.5 animate-spin"
+                                    aria-hidden="true"
+                                  />
                                 ) : (
-                                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <Download
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
                                 )}
-                                {downloadingType === type ? t("feedback.preparingFile") : t("member.downloadDocument")}
+                                {downloadingType === type
+                                  ? t("feedback.preparingFile")
+                                  : t("member.downloadDocument")}
                               </button>
                             )}
                           </div>
@@ -1625,22 +2264,42 @@ export default function MemberPortal({ user, onLogout }) {
                       })}
                     </section>
 
-                    <section id="mp-section-location" className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5">
-                      <EditSectionTitle number={5} icon={MapPin} title={t("member.homeCoordinates")} color="bg-gradient-to-br from-emerald-400 to-teal-600" />
-                      <p className="-mt-2 text-sm text-slate-500 sm:col-span-2">{t("member.privateMapNote")}</p>
+                    <section
+                      id="mp-section-location"
+                      className="grid scroll-mt-4 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5"
+                    >
+                      <EditSectionTitle
+                        number={5}
+                        icon={MapPin}
+                        title={t("member.homeCoordinates")}
+                        color="bg-gradient-to-br from-emerald-400 to-teal-600"
+                      />
+                      <p className="-mt-2 text-sm text-slate-500 sm:col-span-2">
+                        {t("member.privateMapNote")}
+                      </p>
                       <div
                         className={`h-64 overflow-hidden rounded-2xl sm:col-span-2 ${
-                          fieldErrors.home_lat || fieldErrors.home_lng ? "ring-2 ring-rose-400" : "ring-1 ring-slate-200"
+                          fieldErrors.home_lat || fieldErrors.home_lng
+                            ? "ring-2 ring-rose-400"
+                            : "ring-1 ring-slate-200"
                         }`}
                       >
                         {selectedCity && (
                           <HomeCoordinatePickerMap
                             city={selectedCity}
-                            coordinates={{ lat: form.home_lat, lng: form.home_lng }}
+                            coordinates={{
+                              lat: form.home_lat,
+                              lng: form.home_lng,
+                            }}
                             onChoose={({ lat, lng }) => {
                               setFormDraft((current) => {
-                                const currentForm = current ?? formFromProfile(profile);
-                                return { ...currentForm, home_lat: lat.toFixed(6), home_lng: lng.toFixed(6) };
+                                const currentForm =
+                                  current ?? formFromProfile(profile);
+                                return {
+                                  ...currentForm,
+                                  home_lat: lat.toFixed(6),
+                                  home_lng: lng.toFixed(6),
+                                };
                               });
                               setFieldErrors((current) => {
                                 const next = { ...current };
@@ -1652,18 +2311,33 @@ export default function MemberPortal({ user, onLogout }) {
                           />
                         )}
                       </div>
-                      <p className="text-sm text-slate-500 sm:col-span-2">{t("member.clickMapHint")}</p>
-                      <MemberFormField form={form} onChange={change} label={t("member.latitude")} name="home_lat" type="number" step="any" error={fieldErrors.home_lat} />
-                      <MemberFormField form={form} onChange={change} label={t("member.longitude")} name="home_lng" type="number" step="any" error={fieldErrors.home_lng} />
+                      <p className="text-sm text-slate-500 sm:col-span-2">
+                        {t("member.clickMapHint")}
+                      </p>
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.latitude")}
+                        name="home_lat"
+                        type="number"
+                        step="any"
+                        error={fieldErrors.home_lat}
+                      />
+                      <MemberFormField
+                        form={form}
+                        onChange={change}
+                        label={t("member.longitude")}
+                        name="home_lng"
+                        type="number"
+                        step="any"
+                        error={fieldErrors.home_lng}
+                      />
                     </section>
                   </form>
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-5 py-3.5 sm:px-6">
-                <p className="hidden text-xs text-slate-500 sm:block">
-                  <span className="text-rose-600">*</span> {L("Wajib diisi", "Required")}
-                </p>
+              <div className="flex items-center justify-end gap-3 border-t border-slate-200 bg-white px-5 py-3.5 sm:px-6">
                 <div className="flex w-full justify-end gap-2 sm:w-auto">
                   <button
                     type="button"
@@ -1680,11 +2354,18 @@ export default function MemberPortal({ user, onLogout }) {
                     className="inline-flex items-center gap-2 rounded-xl bg-[#0b2b62] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#14408d] disabled:opacity-60"
                   >
                     {saveMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
                     ) : (
                       <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     )}
-                    <span>{saveMutation.isPending ? t("member.saving") : t("member.saveChanges")}</span>
+                    <span>
+                      {saveMutation.isPending
+                        ? t("member.saving")
+                        : t("member.saveChanges")}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -1695,7 +2376,9 @@ export default function MemberPortal({ user, onLogout }) {
 
       <footer className="mt-6 border-t border-slate-200/80 bg-white/70">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>© {todayDate.slice(0, 4)} KJRI China · {t("member.portal")}</span>
+          <span>
+            © {todayDate.slice(0, 4)} KJRI China · {t("member.portal")}
+          </span>
           <span className="flex items-center gap-1.5">
             <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
             {L(
