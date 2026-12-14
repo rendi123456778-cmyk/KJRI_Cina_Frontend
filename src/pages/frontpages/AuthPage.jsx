@@ -362,7 +362,7 @@ export default function AuthPage() {
 
   return (
     <main className="min-h-screen bg-[#f3f6fb] text-slate-900">
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur sm:px-8">
+      <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 py-2 backdrop-blur sm:h-16 sm:flex-nowrap sm:py-0 sm:px-8">
         <a
           href="/"
           onClick={(event) => {
@@ -417,12 +417,12 @@ export default function AuthPage() {
           onRegister={() => switchMode("register")}
         />
       ) : mode === "login" ? (
-        <IndonesiaBackdrop className="login-page flex min-h-[calc(100vh-4rem)] w-full items-center justify-center px-4 pb-32 pt-10">
-          <div className="login-card text-slate-900 w-full max-w-[530px] rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_8px_28px_rgba(15,40,80,0.06)] sm:p-10">
+        <IndonesiaBackdrop className="login-page flex min-h-[calc(100vh-4rem)] w-full items-center justify-center px-3 pb-16 pt-6 sm:px-4 sm:pb-32 sm:pt-10">
+          <div className="login-card text-slate-900 w-full max-w-[530px] rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_8px_28px_rgba(15,40,80,0.06)] sm:rounded-3xl sm:p-10">
             <img
               src={logo}
               alt=""
-              className="login-icon mx-auto mb-4 h-24 w-24 rounded-full object-cover"
+              className="login-icon mx-auto mb-3 h-20 w-20 rounded-full object-cover sm:mb-4 sm:h-24 sm:w-24"
             />
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-bold tracking-tight">
@@ -487,10 +487,10 @@ export default function AuthPage() {
       ) : (
         <section
           ref={formTopRef}
-          className="relative mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-9"
+          className="relative mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-9"
         >
           <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_14px_40px_rgba(11,43,98,0.08)]">
-            <div className="border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white px-5 py-5 sm:px-8 sm:py-6">
+            <div className="border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white px-4 py-4 sm:px-8 sm:py-6">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0b2b62] text-white">
@@ -530,7 +530,7 @@ export default function AuthPage() {
               onSubmit={submit}
               noValidate
               autoComplete="off"
-              className="px-5 py-6 sm:px-8"
+              className="px-4 py-5 sm:px-8 sm:py-6"
             >
               <FeedbackBanner
                 variant="error"
@@ -829,7 +829,7 @@ export default function AuthPage() {
                     <p className="mt-2 text-xs text-slate-500">
                       {t("auth.clickMapHint")}
                     </p>
-                    <div className="mt-3 grid grid-cols-2 gap-3">
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {field(t("profiles.latitude"), "home_lat", {
                         type: "number",
                         step: "any",
@@ -923,7 +923,7 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0b2b62] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#081f47] disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0b2b62] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#081f47] disabled:cursor-wait disabled:opacity-60 sm:w-auto"
                 >
                   {loading && (
                     <Loader2

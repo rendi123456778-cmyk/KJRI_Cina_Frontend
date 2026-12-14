@@ -139,7 +139,7 @@ export default function AdminDashboard({ onNavigate }) {
     <div className="min-w-0 space-y-6">
       <section className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             {t("dashboard.title")}
           </h1>
         </div>
@@ -151,7 +151,7 @@ export default function AdminDashboard({ onNavigate }) {
 
       <section
         aria-label={t("dashboard.statistics")}
-        className="grid min-w-0 gap-4 sm:grid-cols-2 2xl:grid-cols-4"
+        className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 2xl:grid-cols-4"
       >
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -179,7 +179,7 @@ export default function AdminDashboard({ onNavigate }) {
                 {stat.description}
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-3xl font-bold tracking-tight text-slate-900">
+                <p className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                   {loading
                     ? "—"
                     : `${Number(stat.value || 0).toLocaleString(language === "id" ? "id-ID" : "en-US")} ${stat.unit}`}
@@ -196,7 +196,7 @@ export default function AdminDashboard({ onNavigate }) {
       </section>
 
       <section className="grid min-w-0 items-start gap-4 sm:gap-5 2xl:grid-cols-[minmax(0,1.75fr)_minmax(330px,0.9fr)]">
-        <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold">
@@ -206,13 +206,13 @@ export default function AdminDashboard({ onNavigate }) {
                 {t("dashboard.distributionDescription")}
               </p>
             </div>
-            <div className="flex rounded-xl bg-slate-100 p-1">
+            <div className="flex w-full rounded-xl bg-slate-100 p-1 sm:w-auto">
               <button
                 type="button"
                 onClick={() => setDistributionView("map")}
-                className={`rounded-lg px-3 py-2 text-[0.8125rem] font-semibold ${distributionView === "map" ? "bg-white text-[#0b2b62] shadow-sm" : "text-slate-500"}`}
+                className={`flex-1 rounded-lg px-3 py-2 text-[0.8125rem] font-semibold sm:flex-initial ${distributionView === "map" ? "bg-white text-[#0b2b62] shadow-sm" : "text-slate-500"}`}
               >
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center justify-center gap-1.5">
                   <Map className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("dashboard.mapView")}
                 </span>
@@ -220,9 +220,9 @@ export default function AdminDashboard({ onNavigate }) {
               <button
                 type="button"
                 onClick={() => setDistributionView("chart")}
-                className={`rounded-lg px-3 py-2 text-[0.8125rem] font-semibold ${distributionView === "chart" ? "bg-white text-[#0b2b62] shadow-sm" : "text-slate-500"}`}
+                className={`flex-1 rounded-lg px-3 py-2 text-[0.8125rem] font-semibold sm:flex-initial ${distributionView === "chart" ? "bg-white text-[#0b2b62] shadow-sm" : "text-slate-500"}`}
               >
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center justify-center gap-1.5">
                   <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("dashboard.chartView")}
                 </span>
@@ -267,39 +267,41 @@ export default function AdminDashboard({ onNavigate }) {
                   {t("dashboard.registeredWni")}
                 </span>
               </div>
-              <div className="flex h-52 items-end justify-around gap-3 border-b border-slate-200 px-2 pt-5 sm:h-60">
-                {cityRows.slice(0, 7).map((city) => {
-                  const max = Math.max(
-                    ...cityRows.map((row) => Number(row.wni_count)),
-                    1,
-                  );
-                  const height = Math.max(
-                    (Number(city.wni_count) / max) * 78,
-                    8,
-                  );
-                  return (
-                    <button
-                      key={city.id}
-                      type="button"
-                      onClick={() => handleSelectCity(city.id)}
-                      className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
-                      aria-label={`${city.name}: ${city.wni_count} ${t("dashboard.wniUnit")}`}
-                    >
-                      <span className="text-[0.8125rem] font-bold text-slate-600">
-                        {city.wni_count}
-                      </span>
-                      <span
-                        className={`w-full max-w-12 rounded-t-lg transition ${Number(activeCityId) === Number(city.id) ? "bg-[#0b2b62] ring-2 ring-blue-200" : "bg-teal-500 group-hover:bg-teal-600"}`}
-                        style={{ height: `${height}%` }}
-                      />
-                      <span
-                        className={`max-w-full truncate text-xs font-semibold sm:text-[0.8125rem] ${Number(activeCityId) === Number(city.id) ? "text-[#0b2b62]" : "text-slate-600"}`}
+              <div className="overflow-x-auto pb-1">
+                <div className="flex h-52 min-w-[340px] items-end justify-around gap-2 border-b border-slate-200 px-2 pt-5 sm:h-60 sm:gap-3">
+                  {cityRows.slice(0, 7).map((city) => {
+                    const max = Math.max(
+                      ...cityRows.map((row) => Number(row.wni_count)),
+                      1,
+                    );
+                    const height = Math.max(
+                      (Number(city.wni_count) / max) * 78,
+                      8,
+                    );
+                    return (
+                      <button
+                        key={city.id}
+                        type="button"
+                        onClick={() => handleSelectCity(city.id)}
+                        className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                        aria-label={`${city.name}: ${city.wni_count} ${t("dashboard.wniUnit")}`}
                       >
-                        {city.name}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span className="text-[0.8125rem] font-bold text-slate-600">
+                          {city.wni_count}
+                        </span>
+                        <span
+                          className={`w-full max-w-12 rounded-t-lg transition ${Number(activeCityId) === Number(city.id) ? "bg-[#0b2b62] ring-2 ring-blue-200" : "bg-teal-500 group-hover:bg-teal-600"}`}
+                          style={{ height: `${height}%` }}
+                        />
+                        <span
+                          className={`max-w-full truncate text-xs font-semibold sm:text-[0.8125rem] ${Number(activeCityId) === Number(city.id) ? "text-[#0b2b62]" : "text-slate-600"}`}
+                        >
+                          {city.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
@@ -397,16 +399,16 @@ export default function AdminDashboard({ onNavigate }) {
               </div>
             </section>
           </div>
-          <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-4">
+          <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <span className="text-[0.8125rem] text-slate-400">
               {t("dashboard.aggregateNotice")}
             </span>
             <button
               type="button"
               onClick={() => onNavigate("Data WNI")}
-              className="rounded-lg bg-[#0b2b62] px-4 py-2.5 text-[0.8125rem] font-bold text-white hover:bg-[#143b78]"
+              className="w-full rounded-lg bg-[#0b2b62] px-4 py-2.5 text-center text-[0.8125rem] font-bold text-white hover:bg-[#143b78] sm:w-auto"
             >
-              <span className="inline-flex items-center gap-2">
+              <span className="inline-flex items-center justify-center gap-2">
                 {t("dashboard.viewWniList")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -414,7 +416,7 @@ export default function AdminDashboard({ onNavigate }) {
           </div>
         </article>
 
-        <aside className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <aside className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold">

@@ -20,7 +20,7 @@ export default function AdminSidebar({ open, active, onNavigate, onClose }) {
 
   return (
     <aside
-      className={`${open ? "fixed inset-y-0 left-0 z-40 flex shadow-2xl" : "hidden"} w-64 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 md:fixed md:inset-y-0 md:flex md:shadow-none`}
+      className={`${open ? "fixed inset-y-0 left-0 z-40 flex shadow-2xl" : "hidden"} w-64 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 [padding-top:max(1.25rem,env(safe-area-inset-top))] md:fixed md:inset-y-0 md:flex md:shadow-none`}
       aria-label={t("common.mainMenu")}
     >
       <div className="flex items-center gap-3 px-2 pb-6">
@@ -57,7 +57,7 @@ export default function AdminSidebar({ open, active, onNavigate, onClose }) {
               onClose();
             }}
             aria-current={active === page ? "page" : undefined}
-            className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[0.9375rem] font-semibold transition-colors ${
+            className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[0.9375rem] font-semibold transition-colors ${
               active === page
                 ? "border border-blue-100 bg-blue-50 text-[#0b2b62]"
                 : "text-slate-600 hover:bg-slate-50 hover:text-[#0b2b62]"

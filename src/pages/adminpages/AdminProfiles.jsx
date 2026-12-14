@@ -580,7 +580,7 @@ export default function AdminProfiles({
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-slate-500">{t("profiles.breadcrumb")}</p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+          <h1 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
             {t("profiles.title")}
           </h1>
         </div>
@@ -687,7 +687,7 @@ export default function AdminProfiles({
             </select>
             <button
               type="submit"
-              className="rounded-lg bg-[#0b2b62] px-4 text-sm font-semibold text-white hover:bg-[#14408d]"
+              className="min-h-[42px] rounded-lg bg-[#0b2b62] px-4 text-sm font-semibold text-white hover:bg-[#14408d]"
             >
               {t("profiles.search")}
             </button>
@@ -713,6 +713,157 @@ export default function AdminProfiles({
       </section>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="divide-y divide-slate-100 md:hidden">
+          {profiles.map((profile) => {
+            const status = getVisaStatus(profile.visa_end_date);
+            const rowLoading = loadingProfileId === profile.id;
+            return (
+              <article key={profile.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => showDetail(profile)}
+                      className="text-left text-sm font-bold text-[#0b2b62] hover:underline"
+                    >
+                      {formatName(profile.user?.name)}
+                    </button>
+                    <p className="mt-0.5 break-all text-xs text-slate-500">
+                      {profile.user?.email}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${status.tone === "danger" ? "bg-rose-50 text-rose-700" : status.tone === "warning" ? "bg-amber-50 text-amber-800" : status.tone === "success" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
+                  >
+                    {visaStatusLabel(status)}
+                  </span>
+                </div>
+                <dl className="grid grid-cols-2 gap-2.5 rounded-lg bg-slate-50 p-3 text-xs">
+                  <div>
+                    <dt className="text-slate-400">{t("profiles.city")}</dt>
+                    <dd className="mt-0.5 font-semibold text-slate-800">
+                      {profile.city?.name || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-400">{t("profiles.category")}</dt>
+                    <dd className="mt-0.5 font-semibold text-slate-800">
+                      {profile.category?.name || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-400">{t("profiles.visaType")}</dt>
+                    <dd className="mt-0.5 font-semibold text-slate-800">
+                      {profile.visa_type?.name || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-400">{t("profiles.expiry")}</dt>
+                    <dd className="mt-0.5 font-semibold text-slate-800">
+                      {displayDate(profile.visa_end_date)}
+                    </dd>
+                    <dd className="text-[11px] text-slate-500">
+                      {status.days == null
+                        ? t("profiles.notProvided")
+                        : status.days < 0
+                          ? t("profiles.daysOverdue", {
+                              days: Math.abs(status.days),
+                            })
+                          : t("profiles.daysLeft", { days: status.days })}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    disabled={
+                      !profile.has_passport_document ||
+                      downloadingKey === `${profile.id}-passport`
+                    }
+                    onClick={() => downloadDocument(profile, "passport")}
+                    title={t("profiles.downloadPassport")}
+                    aria-label={t("profiles.downloadPassport")}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62] disabled:opacity-40"
+                  >
+                    {downloadingKey === `${profile.id}-passport` ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <IdCard className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      !profile.has_visa_document ||
+                      downloadingKey === `${profile.id}-visa`
+                    }
+                    onClick={() => downloadDocument(profile, "visa")}
+                    title={t("profiles.downloadVisa")}
+                    aria-label={t("profiles.downloadVisa")}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62] disabled:opacity-40"
+                  >
+                    {downloadingKey === `${profile.id}-visa` ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <FileDown className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={rowLoading}
+                    onClick={() => showDetail(profile)}
+                    title={t("profiles.view")}
+                    aria-label={t("profiles.view")}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62] disabled:opacity-50"
+                  >
+                    {rowLoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={rowLoading}
+                    onClick={() => openEdit(profile)}
+                    title={t("profiles.edit")}
+                    aria-label={t("profiles.edit")}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0b2b62] disabled:opacity-50"
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfirmTarget({ type: "profile", profile })
+                    }
+                    title={t("profiles.delete")}
+                    aria-label={t("profiles.delete")}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-rose-100 text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+          {!loading && profiles.length === 0 && (
+            <div className="px-4 py-10 text-center text-sm text-slate-500">
+              <p>{t("profiles.noResults")}</p>
+              {(activeFilterCount > 0 || hasDraftFilterChanges) && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("common.resetFilter")}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="hidden md:block">
         <ResponsiveTable>
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -880,6 +1031,7 @@ export default function AdminProfiles({
             </tbody>
           </table>
         </ResponsiveTable>
+        </div>
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-500">
           <span>
             {loading
@@ -898,13 +1050,13 @@ export default function AdminProfiles({
       </section>
 
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-2 sm:p-6">
           <section
             ref={modalScrollRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="profile-form-title"
-            className="max-h-[95vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
+            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:max-h-[calc(100vh-3rem)] sm:p-7"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -1343,7 +1495,7 @@ export default function AdminProfiles({
                           </p>
                         </div>
                       </div>
-                      <div className="mt-2.5 grid grid-cols-2 gap-2">
+                      <div className="mt-2.5 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
                         <button
                           type="button"
                           onClick={() => downloadDocument(editing, doc.type)}
@@ -1377,18 +1529,18 @@ export default function AdminProfiles({
                   )}
                 </div>
               ))}
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 sm:col-span-2">
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:col-span-2 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm"
+                  className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm sm:w-auto"
                 >
                   {t("profiles.cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={saveProfileMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0b2b62] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0b2b62] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto"
                 >
                   {saveProfileMutation.isPending && (
                     <Loader2
@@ -1409,14 +1561,14 @@ export default function AdminProfiles({
       )}
 
       {detail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-5">
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="profile-detail-title"
-            className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="flex max-h-[calc(100dvh-1rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100vh-2.5rem)]"
           >
-            <header className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-gradient-to-r from-slate-50 via-white to-slate-50 px-5 py-4 sm:px-6">
+            <header className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-gradient-to-r from-slate-50 via-white to-slate-50 px-4 py-3 sm:px-6 sm:py-4">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#081f47] text-blue-100 shadow-sm">
                   <IdCard className="h-5 w-5" />
@@ -1441,7 +1593,7 @@ export default function AdminProfiles({
                 <X className="h-5 w-5" />
               </button>
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50/70 p-4 sm:p-6">
+            <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50/70 p-3 sm:p-6">
               <div className="grid items-start gap-4 lg:grid-cols-12 lg:gap-6">
                 <div className="space-y-4 lg:col-span-7">
                   <section className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-4">
@@ -1796,12 +1948,12 @@ export default function AdminProfiles({
                 </aside>
               </div>
             </div>
-            <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
+            <footer className="flex shrink-0 flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 sm:py-3.5">
               <p className="flex items-center gap-2 text-xs text-slate-500">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 {t("profiles.detailFooterStatus")}
               </p>
-              <div className="flex flex-wrap justify-end gap-2">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
                 <button
                   type="button"
                   disabled={

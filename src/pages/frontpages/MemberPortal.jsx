@@ -349,7 +349,13 @@ export default function MemberPortal({ user, onLogout }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [infoTab, setInfoTab] = useState("identity");
   const [showSensitive, setShowSensitive] = useState(false);
+  const [sensitiveReveal, setSensitiveReveal] = useState(null);
+  const [revealIntent, setRevealIntent] = useState(null);
+  const [revealPassword, setRevealPassword] = useState("");
+  const [revealError, setRevealError] = useState("");
+  const [revealPending, setRevealPending] = useState(false);
   const formTopRef = useRef(null);
+  const sensitiveHideTimerRef = useRef(null);
   const todayDate = getLocalTodayDate();
 
   // ambil profil milik akun yang sedang masuk lewat endpoint pribadi.
@@ -418,8 +424,12 @@ export default function MemberPortal({ user, onLogout }) {
       .slice(0, 2)
       .join("")
       .toUpperCase() || "WN";
-  const passportValue = formDraft?.passport_number || profile?.passport_number;
-  const nikValue = formDraft?.nik || profile?.nik;
+  const passportValue =
+    formDraft?.passport_number ||
+    sensitiveReveal?.passport_number ||
+    profile?.passport_number;
+  const nikValue =
+    formDraft?.nik || sensitiveReveal?.nik || profile?.nik;
   const coordinateValue =
     formDraft?.home_lat && formDraft?.home_lng
       ? `${formDraft.home_lat}, ${formDraft.home_lng}`
@@ -835,6 +845,7 @@ export default function MemberPortal({ user, onLogout }) {
       setFiles({ passport: null, visa: null });
       setFieldErrors({});
       setActionError("");
+      hideSensitiveValues();
       setEditOpen(false);
       const successText = uploadedDocs
         ? `${t("feedback.profileUpdated")} ${t("feedback.documentsUploaded")}`
@@ -865,7 +876,7 @@ export default function MemberPortal({ user, onLogout }) {
     document.body.style.overflow = "hidden";
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !saveMutation.isPending) {
-        setEditOpen(false);
+        closeEdit();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -876,44 +887,101 @@ export default function MemberPortal({ user, onLogout }) {
     };
   }, [editOpen, saveMutation.isPending]);
 
-  async function openEdit(sectionId) {
+  useEffect(
+    () => () => {
+      if (sensitiveHideTimerRef.current) {
+        window.clearTimeout(sensitiveHideTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  function requestSensitiveReveal(intent) {
+    setRevealIntent(intent);
+    setRevealPassword("");
+    setRevealError("");
+  }
+
+  function hideSensitiveValues() {
+    if (sensitiveHideTimerRef.current) {
+      window.clearTimeout(sensitiveHideTimerRef.current);
+      sensitiveHideTimerRef.current = null;
+    }
+    setShowSensitive(false);
+    setSensitiveReveal(null);
+  }
+
+  function closeRevealPrompt() {
+    if (revealPending) return;
+    setRevealIntent(null);
+    setRevealPassword("");
+    setRevealError("");
+  }
+
+  async function confirmSensitiveReveal(event) {
+    event.preventDefault();
+    if (!revealIntent || !revealPassword) return;
+
+    setRevealPending(true);
+    setRevealError("");
+    try {
+      const response = await api.get("/my-profile", {
+        params: { reveal: 1 },
+        headers: { "X-Profile-Reveal-Password": revealPassword },
+      });
+      const revealed = response.data?.data ?? {};
+      const sensitiveData = {
+        nik: revealed.nik ?? "",
+        passport_number: revealed.passport_number ?? "",
+      };
+
+      if (revealIntent.mode === "edit") {
+        sensitiveData.home_lat =
+          revealed.home_lat != null ? String(revealed.home_lat) : "";
+        sensitiveData.home_lng =
+          revealed.home_lng != null ? String(revealed.home_lng) : "";
+        const base = formDraft ?? formFromProfile(profile);
+        setFormDraft({ ...base, ...sensitiveData });
+        setEditOpen(true);
+        if (revealIntent.sectionId) {
+          window.setTimeout(
+            () => scrollToSection(revealIntent.sectionId),
+            120,
+          );
+        }
+      } else {
+        setSensitiveReveal(sensitiveData);
+        setShowSensitive(true);
+        if (sensitiveHideTimerRef.current) {
+          window.clearTimeout(sensitiveHideTimerRef.current);
+        }
+        sensitiveHideTimerRef.current = window.setTimeout(() => {
+          setShowSensitive(false);
+          setSensitiveReveal(null);
+          sensitiveHideTimerRef.current = null;
+        }, 30_000);
+      }
+
+      setRevealIntent(null);
+      setRevealPassword("");
+      setRevealError("");
+    } catch (requestError) {
+      setRevealError(
+        requestError.response?.data?.message ||
+          L(
+            "Kata sandi salah atau data sensitif tidak dapat dibuka.",
+            "The password is incorrect or sensitive data could not be revealed.",
+          ),
+      );
+    } finally {
+      setRevealPending(false);
+    }
+  }
+
+  function openEdit(sectionId) {
     setActionError("");
     setMessage("");
-    setEditOpen(true);
-    if (sectionId) {
-      window.setTimeout(() => scrollToSection(sectionId), 120);
-    }
-    if (
-      !form.nik ||
-      !form.passport_number ||
-      !form.home_lat ||
-      !form.home_lng
-    ) {
-      try {
-        const response = await api.post("/my-profile/reveal"); // ganti ke api.get jika di routes/api.php memakai Route::get
-        const revealed = response.data?.data ?? response.data;
-        if (revealed) {
-          setFormDraft((current) => {
-            const base = current ?? formFromProfile(profile);
-            return {
-              ...base,
-              nik: revealed.nik ?? base.nik,
-              passport_number: revealed.passport_number ?? base.passport_number,
-              home_lat:
-                revealed.home_lat != null
-                  ? String(revealed.home_lat)
-                  : base.home_lat,
-              home_lng:
-                revealed.home_lng != null
-                  ? String(revealed.home_lng)
-                  : base.home_lng,
-            };
-          });
-        }
-      } catch {
-        // Abaikan jika endpoint reveal belum tersedia; fallback ke input manual di bawah
-      }
-    }
+    requestSensitiveReveal({ mode: "edit", sectionId });
   }
 
   // Gulir hanya di dalam isi dialog (header dialog tetap terlihat)
@@ -930,6 +998,7 @@ export default function MemberPortal({ user, onLogout }) {
   function closeEdit() {
     if (saveMutation.isPending) return;
     setEditOpen(false);
+    hideSensitiveValues();
     setFieldErrors({});
     setActionError("");
     setFiles({ passport: null, visa: null });
@@ -1095,7 +1164,7 @@ export default function MemberPortal({ user, onLogout }) {
         aria-hidden="true"
       />
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-3 sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5 sm:px-6 sm:py-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <img
               src={logo}
@@ -1133,7 +1202,7 @@ export default function MemberPortal({ user, onLogout }) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <div className="mx-auto max-w-7xl space-y-5 px-3 py-4 sm:space-y-6 sm:px-6 sm:py-6 lg:py-8">
         <FeedbackBanner variant="error" message={profileLoadError} />
         {!profileQuery.isPending && profile === null && (
           <FeedbackBanner
@@ -1148,7 +1217,7 @@ export default function MemberPortal({ user, onLogout }) {
         />
 
         {/* HERO */}
-        <section className="mp-rise relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0b2b62] via-[#14408d] to-[#1f63c6] p-6 text-white shadow-[0_20px_50px_rgba(11,43,98,0.25)] sm:p-8">
+        <section className="mp-rise relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b2b62] via-[#14408d] to-[#1f63c6] p-4 text-white shadow-[0_20px_50px_rgba(11,43,98,0.25)] sm:rounded-[28px] sm:p-8">
           <div
             className="pointer-events-none absolute inset-0 opacity-[0.12]"
             style={{
@@ -1167,24 +1236,24 @@ export default function MemberPortal({ user, onLogout }) {
             aria-hidden="true"
           />
 
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex min-w-0 items-center gap-5">
+          <div className="relative flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
               <div className="relative shrink-0">
-                <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white/15 text-2xl font-bold ring-2 ring-white/30 backdrop-blur">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-lg font-bold ring-2 ring-white/30 backdrop-blur sm:h-20 sm:w-20 sm:rounded-3xl sm:text-2xl">
                   {initials}
                 </div>
                 {profile && (
-                  <span className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-400 text-[#0b2b62] ring-4 ring-[#14408d]">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400 text-[#0b2b62] ring-2 ring-[#14408d] sm:-bottom-1.5 sm:-right-1.5 sm:h-7 sm:w-7 sm:ring-4">
+                    <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                   </span>
                 )}
               </div>
               <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-sm font-medium text-blue-100">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <p className="flex items-center gap-1.5 text-xs font-medium text-blue-100 sm:text-sm">
+                  <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                   {greeting},
                 </p>
-                <h1 className="mt-0.5 truncate text-2xl font-bold tracking-tight sm:text-3xl">
+                <h1 className="mt-0.5 truncate text-xl font-bold tracking-tight sm:text-3xl">
                   {displayName || firstName}
                 </h1>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
@@ -1221,8 +1290,8 @@ export default function MemberPortal({ user, onLogout }) {
               </div>
             </div>
 
-            <div className="flex items-center gap-5 rounded-3xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur sm:p-5">
-              <div className="relative">
+            <div className="flex flex-col items-center gap-3.5 rounded-2xl bg-white/10 p-4 text-center ring-1 ring-white/15 backdrop-blur sm:flex-row sm:gap-5 sm:rounded-3xl sm:p-5 sm:text-left">
+              <div className="relative shrink-0">
                 <ProgressRing value={completenessPercent} />
                 <span className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-xl font-bold">
@@ -1233,11 +1302,11 @@ export default function MemberPortal({ user, onLogout }) {
                   </span>
                 </span>
               </div>
-              <div className="min-w-0">
+              <div className="w-full min-w-0 sm:w-auto">
                 <p className="text-sm font-semibold">
                   {L("Kelengkapan profil", "Profile completeness")}
                 </p>
-                <p className="mt-0.5 max-w-[12rem] text-xs text-blue-100">
+                <p className="mx-auto mt-0.5 max-w-[14rem] text-xs text-blue-100 sm:mx-0 sm:max-w-[12rem]">
                   {missingItems.length
                     ? L(
                         `Masih ada ${missingItems.length} data yang perlu dilengkapi.`,
@@ -1251,7 +1320,7 @@ export default function MemberPortal({ user, onLogout }) {
                 <button
                   type="button"
                   onClick={() => openEdit(missingItems[0]?.section)}
-                  className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0b2b62] shadow-md transition hover:-translate-y-0.5 hover:bg-blue-50"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0b2b62] shadow-md transition hover:-translate-y-0.5 hover:bg-blue-50 sm:w-auto"
                 >
                   <Pencil className="h-4 w-4" aria-hidden="true" />
                   {missingItems.length
@@ -1264,7 +1333,7 @@ export default function MemberPortal({ user, onLogout }) {
         </section>
 
         {/* STATISTIK CEPAT */}
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <section className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-4 lg:gap-4">
           {quickStats.map(
             (
               { key, icon: Icon, label, value, hint, iconClass, valueClass },
@@ -1272,19 +1341,19 @@ export default function MemberPortal({ user, onLogout }) {
             ) => (
               <article
                 key={key}
-                className="mp-rise group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:p-5"
+                className="mp-rise group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:p-5"
                 style={{ animationDelay: `${80 + index * 70}ms` }}
               >
                 <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md transition group-hover:rotate-6 ${iconClass}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md transition group-hover:rotate-6 sm:h-10 sm:w-10 ${iconClass}`}
                 >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                 </span>
-                <p className="mt-3 text-xs font-medium text-slate-500">
+                <p className="mt-2.5 text-xs font-medium text-slate-500 sm:mt-3">
                   {label}
                 </p>
                 <p
-                  className={`mt-0.5 text-2xl font-bold tracking-tight ${valueClass}`}
+                  className={`mt-0.5 text-xl font-bold tracking-tight sm:text-2xl ${valueClass}`}
                 >
                   {value}
                 </p>
@@ -1336,7 +1405,7 @@ export default function MemberPortal({ user, onLogout }) {
         <section className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           {/* INFORMASI SAYA (TAB) */}
           <article
-            className="mp-rise flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7"
+            className="mp-rise flex h-full min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-7"
             style={{ animationDelay: "120ms" }}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1347,7 +1416,11 @@ export default function MemberPortal({ user, onLogout }) {
               </div>
               <button
                 type="button"
-                onClick={() => setShowSensitive((current) => !current)}
+                onClick={() =>
+                  showSensitive
+                    ? hideSensitiveValues()
+                    : requestSensitiveReveal({ mode: "view" })
+                }
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-[#0b2b62] hover:text-[#0b2b62]"
                 aria-pressed={showSensitive}
               >
@@ -1365,7 +1438,7 @@ export default function MemberPortal({ user, onLogout }) {
             <div
               role="tablist"
               aria-label={L("Informasi saya", "My information")}
-              className="mt-5 flex gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1"
+              className="mt-4 flex gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] sm:mt-5 [&::-webkit-scrollbar]:hidden"
             >
               {infoTabs.map(({ id, label, icon: Icon }) => {
                 const active = activeTab.id === id;
@@ -1376,7 +1449,7 @@ export default function MemberPortal({ user, onLogout }) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setInfoTab(id)}
-                    className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+                    className={`inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition sm:flex-1 sm:text-sm ${
                       active
                         ? "bg-white text-[#0b2b62] shadow-sm"
                         : "text-slate-500 hover:text-slate-800"
@@ -1420,7 +1493,7 @@ export default function MemberPortal({ user, onLogout }) {
 
           {/* VISA & DOKUMEN */}
           <article
-            className="mp-rise flex h-full min-w-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5"
+            className="mp-rise flex h-full min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-5"
             style={{ animationDelay: "180ms" }}
           >
             <div className="flex items-start justify-between gap-3">
@@ -1430,7 +1503,7 @@ export default function MemberPortal({ user, onLogout }) {
             </div>
 
             <div
-              className={`relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-br p-5 text-white shadow-lg ${visaHeroClass}`}
+              className={`relative mt-4 overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white shadow-lg sm:rounded-3xl sm:p-5 ${visaHeroClass}`}
             >
               <Plane
                 className="mp-float pointer-events-none absolute -right-3 top-3 h-24 w-24 rotate-12 text-white/15"
@@ -1439,7 +1512,7 @@ export default function MemberPortal({ user, onLogout }) {
               <p className="relative text-sm font-medium text-white/85">
                 {t("member.remainingValidity")}
               </p>
-              <p className="relative mt-1 text-3xl font-bold tracking-tight">
+              <p className="relative mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 {daysRemaining}
               </p>
               <p className="relative mt-1 text-xs text-white/80">
@@ -1569,7 +1642,7 @@ export default function MemberPortal({ user, onLogout }) {
 
         {/* PETA SEBARAN */}
         <section
-          className="mp-rise rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"
+          className="mp-rise rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6"
           style={{ animationDelay: "220ms" }}
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1650,7 +1723,7 @@ export default function MemberPortal({ user, onLogout }) {
           />
           <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="relative self-start overflow-hidden rounded-2xl ring-1 ring-slate-200 lg:col-span-8">
-              <div className="h-[460px]">
+              <div className="h-[280px] sm:h-[380px] lg:h-[460px]">
                 {mapLoading ? (
                   <div className="flex h-full items-center justify-center bg-slate-100 text-sm text-slate-500">
                     <Loader2
@@ -1664,7 +1737,7 @@ export default function MemberPortal({ user, onLogout }) {
                     cities={mapCities}
                     selectedCityId={activeCityId}
                     onSelectCity={(cityId) => setSelectedCityId(String(cityId))}
-                    heightClassName="h-[460px]"
+                    heightClassName="h-[280px] sm:h-[380px] lg:h-[460px]"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center bg-slate-100 px-5 text-center text-sm text-slate-500">
@@ -1776,14 +1849,14 @@ export default function MemberPortal({ user, onLogout }) {
               role="dialog"
               aria-modal="true"
               aria-labelledby="member-edit-dialog-title"
-              className="mp-pop flex max-h-[calc(100vh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:max-h-[calc(100vh-2.5rem)]"
+              className="mp-pop flex max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:max-h-[calc(100vh-2.5rem)]"
             >
-              <div className="relative border-b border-slate-200 bg-[#0b2b62] px-5 py-4 text-white sm:px-6">
+              <div className="relative border-b border-slate-200 bg-[#0b2b62] px-4 py-3 text-white sm:px-6 sm:py-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2
                       id="member-edit-dialog-title"
-                      className="text-lg font-bold"
+                      className="text-base font-bold sm:text-lg"
                     >
                       {t("member.editProfileLocation")}
                     </h2>
@@ -2337,13 +2410,13 @@ export default function MemberPortal({ user, onLogout }) {
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-200 bg-white px-5 py-3.5 sm:px-6">
-                <div className="flex w-full justify-end gap-2 sm:w-auto">
+              <div className="flex items-center justify-end gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-3.5">
+                <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
                   <button
                     type="button"
                     onClick={closeEdit}
                     disabled={saveMutation.isPending}
-                    className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60 sm:w-auto"
                   >
                     {L("Batal", "Cancel")}
                   </button>
@@ -2351,7 +2424,7 @@ export default function MemberPortal({ user, onLogout }) {
                     type="submit"
                     form="member-edit-form"
                     disabled={saveMutation.isPending || profileQuery.isPending}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#0b2b62] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#14408d] disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b2b62] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#14408d] disabled:opacity-60 sm:w-auto sm:px-5"
                   >
                     {saveMutation.isPending ? (
                       <Loader2
@@ -2370,6 +2443,88 @@ export default function MemberPortal({ user, onLogout }) {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {revealIntent && (
+          <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm">
+            <form
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="member-reveal-dialog-title"
+              onSubmit={confirmSensitiveReveal}
+              className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+            >
+              <div className="flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#0b2b62]">
+                  <LockKeyhole className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2
+                    id="member-reveal-dialog-title"
+                    className="text-lg font-bold text-slate-900"
+                  >
+                    {L("Konfirmasi kata sandi", "Confirm your password")}
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    {revealIntent.mode === "edit"
+                      ? L(
+                          "Masukkan kata sandi akun untuk memuat NIK, nomor paspor, dan lokasi yang tersimpan ke formulir edit.",
+                          "Enter your account password to load the saved NIK, passport number, and location into the edit form.",
+                        )
+                      : L(
+                          "Masukkan kata sandi akun untuk melihat NIK dan nomor paspor selama 30 detik.",
+                          "Enter your account password to reveal your NIK and passport number for 30 seconds.",
+                        )}
+                  </p>
+                </div>
+              </div>
+
+              <label
+                htmlFor="member-reveal-password"
+                className="mt-5 block text-sm font-semibold text-slate-700"
+              >
+                {L("Kata sandi akun", "Account password")}
+              </label>
+              <input
+                id="member-reveal-password"
+                type="password"
+                autoComplete="current-password"
+                autoFocus
+                required
+                value={revealPassword}
+                onChange={(event) => setRevealPassword(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+              />
+              {revealError && (
+                <p role="alert" className="mt-2 text-sm text-rose-700">
+                  {revealError}
+                </p>
+              )}
+
+              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={closeRevealPrompt}
+                  disabled={revealPending}
+                  className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 sm:w-auto"
+                >
+                  {L("Batal", "Cancel")}
+                </button>
+                <button
+                  type="submit"
+                  disabled={revealPending || !revealPassword}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b2b62] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#14408d] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                >
+                  {revealPending && (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  )}
+                  {revealPending
+                    ? L("Memeriksa…", "Checking…")
+                    : L("Konfirmasi", "Confirm")}
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </div>

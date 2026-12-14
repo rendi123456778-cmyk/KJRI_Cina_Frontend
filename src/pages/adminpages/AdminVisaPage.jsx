@@ -107,7 +107,7 @@ export default function AdminVisaPage({ onOpenProfile }) {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-slate-500">{t("visaPage.breadcrumb")}</p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+          <h1 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
             {t("visaPage.title")}
           </h1>
         </div>
@@ -116,7 +116,7 @@ export default function AdminVisaPage({ onOpenProfile }) {
       <FeedbackBanner variant="error" message={error} />
 
       <section
-        className="grid min-w-0 gap-4 sm:grid-cols-2 2xl:grid-cols-3"
+        className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 2xl:grid-cols-3"
         aria-label={t("visaPage.statusFilter")}
       >
         {stats.map(({ label, value, icon: Icon, tone }) => (
@@ -130,7 +130,7 @@ export default function AdminVisaPage({ onOpenProfile }) {
               <Icon className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className="mt-4 text-sm font-semibold text-slate-700">{label}</p>
-            <p className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+            <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               {Number(value || 0).toLocaleString(
                 language === "id" ? "id-ID" : "en-US",
               )}
@@ -159,7 +159,7 @@ export default function AdminVisaPage({ onOpenProfile }) {
                   setStatus(value);
                   setPage(1);
                 }}
-                className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${status === value ? "bg-[#0b2b62] text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
+                className={`rounded-lg px-3 py-2 text-xs font-semibold sm:px-4 sm:py-2.5 sm:text-sm ${status === value ? "bg-[#0b2b62] text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
               >
                 {label} (
                 {value === "all"
@@ -286,7 +286,7 @@ export default function AdminVisaPage({ onOpenProfile }) {
                     {statusLabel}
                   </span>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 text-sm">
+                <div className="mt-4 grid grid-cols-1 gap-2.5 rounded-lg bg-slate-50 p-3 text-sm min-[360px]:grid-cols-2 min-[360px]:gap-3">
                   <div>
                     <p className="text-slate-500">{t("visaPage.type")}</p>
                     <p className="mt-1 font-medium">

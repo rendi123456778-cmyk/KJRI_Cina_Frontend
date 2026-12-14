@@ -39,7 +39,7 @@ export default function PortalLayout({
       )}
 
       <div className="min-h-screen min-w-0 md:pl-64">
-        <header className="sticky top-0 z-20 flex min-h-[72px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex min-h-[64px] items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:min-h-[72px] sm:gap-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
@@ -51,7 +51,7 @@ export default function PortalLayout({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-4">
             <LanguageSwitcher className="inline-flex" />
             <div className="hidden h-9 border-l border-slate-200 sm:block" />
             <div className="hidden text-right sm:block">
@@ -61,7 +61,7 @@ export default function PortalLayout({
               <p className="text-sm text-slate-500">KJRI China</p>
             </div>
             <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0b2b62] text-sm font-bold text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0b2b62] text-xs font-bold text-white sm:h-10 sm:w-10 sm:text-sm"
               aria-label={formatName(user?.name) || t("common.adminConsole")}
               title={formatName(user?.name) || t("common.adminConsole")}
             >

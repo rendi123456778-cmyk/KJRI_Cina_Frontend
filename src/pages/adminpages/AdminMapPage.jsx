@@ -147,7 +147,7 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
   }
 
   return (
-    <div className="relative -mx-3 -my-3 h-[calc(100dvh_-_72px)] min-h-[560px] overflow-hidden bg-slate-200 sm:-mx-6 sm:-my-6 lg:-mx-8 lg:-my-8">
+    <div className="relative -mx-3 -my-3 h-[calc(100dvh_-_64px)] min-h-[420px] overflow-hidden bg-slate-200 sm:-mx-6 sm:-my-6 sm:h-[calc(100dvh_-_72px)] sm:min-h-[560px] lg:-mx-8 lg:-my-8">
       <AdminMapCanvas
         cities={cities}
         pins={pins}
@@ -249,11 +249,11 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
         variant="error"
         message={pageError}
         onDismiss={() => setError("")}
-        className="absolute left-3 right-3 top-52 z-[1100] sm:left-5 sm:right-[25rem] sm:top-44"
+        className="absolute left-3 right-3 top-28 z-[1100] sm:left-5 sm:right-[25rem] sm:top-44"
       />
 
       <aside
-        className={`absolute bottom-2 left-16 right-2 z-[1000] ${mobilePanelHeight} overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-xl backdrop-blur sm:bottom-5 sm:left-auto sm:right-5 sm:top-5 sm:max-h-none sm:w-80`}
+        className={`absolute bottom-2 left-2 right-2 z-[1000] ${mobilePanelHeight} overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-xl backdrop-blur sm:bottom-5 sm:left-auto sm:right-5 sm:top-5 sm:max-h-none sm:w-80`}
       >
         <div className="flex h-full min-h-0 flex-col p-3 sm:p-5">
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2 sm:pb-3">
@@ -427,7 +427,7 @@ export default function AdminMapPage({ onNavigate, onOpenProfile }) {
         </div>
       </aside>
 
-      <div className="absolute bottom-28 left-3 z-[999] rounded-full bg-white/90 px-2 py-1.5 text-[10px] text-slate-500 shadow sm:left-5 sm:px-3 sm:text-xs">
+      <div className="absolute left-3 top-[7.75rem] z-[999] rounded-full bg-white/90 px-2 py-1 text-[10px] text-slate-500 shadow sm:bottom-5 sm:left-5 sm:top-auto sm:px-3 sm:py-1.5 sm:text-xs">
         ©{" "}
         <a href="https://www.openstreetmap.org/copyright" className="underline">
           <span className="sm:hidden">OSM</span>
